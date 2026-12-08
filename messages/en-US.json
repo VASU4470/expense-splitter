@@ -593,5 +593,22 @@
     "updateTitle": "Update available",
     "updateDescription": "A new version of Spliit is available.",
     "reload": "Reload"
+  },
+  "QuickEntry": {
+    "title": "Type it in a sentence",
+    "placeholder": "paid 1240 for dinner with Ravi and Anu",
+    "fill": "Fill in",
+    "error": "Couldn't read that sentence. Try again, or fill in the form below.",
+    "checkTitle": "Check this",
+    "what": "For",
+    "amount": "Amount",
+    "paidBy": "Paid by",
+    "split": "Split",
+    "evenly": "Evenly between {names}",
+    "missing": "Not found",
+    "guess": "guess",
+    "unknownNames": "Not in this group: {names}. Add them to the group first, or edit the expense.",
+    "confirm": "Confirm",
+    "edit": "Edit"
   }
 }

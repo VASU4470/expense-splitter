@@ -44,6 +44,7 @@ import {
 } from '@/lib/currency-conversion'
 import { RuntimeFeatureFlags } from '@/lib/featureFlags'
 import { useActiveUser, useCurrencyRate } from '@/lib/hooks'
+import { QuickEntryResult } from '@/lib/quick-entry'
 import { randomId } from '@/lib/random'
 import {
   EXPENSE_NOTES_MAX,
@@ -74,6 +75,7 @@ import { match } from 'ts-pattern'
 import { DeletePopup } from '../../../../components/delete-popup'
 import { extractCategoryFromTitle } from '../../../../components/expense-form-actions'
 import { Textarea } from '../../../../components/ui/textarea'
+import { QuickEntry } from './quick-entry'
 
 /**
  * Keeps only what can be part of a number in the typed value. Given a
@@ -347,6 +349,37 @@ export function ExpenseForm({
       delete values.conversionRate
     }
     return onSubmit(values, activeUserId ?? undefined)
+  }
+
+  /** Fill the form from a typed sentence (see QuickEntry). */
+  const applyQuickEntry = (result: QuickEntryResult) => {
+    const options = { shouldValidate: true, shouldDirty: true }
+    // Amount, split mode and shares are set without marking them dirty: a
+    // dirty BY_AMOUNT split is re-balanced evenly by the effect above, which
+    // would undo the amounts read from the sentence.
+    const quiet = { shouldValidate: true }
+    if (result.title) form.setValue('title', result.title, options)
+    if (result.amount !== null) {
+      form.setValue('amount', result.amount, quiet)
+      setIsIncome(false)
+      form.setValue('isReimbursement', false)
+    }
+    if (result.paidBy) form.setValue('paidBy', result.paidBy, options)
+    form.setValue('splitMode', result.splitMode, quiet)
+    form.setValue(
+      'paidFor',
+      result.paidFor.map(({ participantId, amount }) => ({
+        participant: participantId,
+        shares:
+          result.splitMode === 'BY_AMOUNT'
+            ? formatAmountAsDecimal(
+                amountAsMinorUnits(amount ?? 0, groupCurrency),
+                groupCurrency,
+              )
+            : '1',
+      })),
+      quiet,
+    )
   }
 
   const [isIncome, setIsIncome] = useState(Number(form.getValues().amount) < 0)
@@ -628,6 +661,24 @@ export function ExpenseForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(submit)}>
+        {isCreate &&
+          !isRepayment &&
+          runtimeFeatureFlags.enableSentenceExtract && (
+            <QuickEntry
+              groupId={group.id}
+              participants={group.participants}
+              currency={groupCurrency}
+              activeUserId={activeUserId}
+              onEdit={(result) => {
+                applyQuickEntry(result)
+                form.setFocus('title')
+              }}
+              onConfirm={async (result) => {
+                applyQuickEntry(result)
+                await form.handleSubmit(submit)()
+              }}
+            />
+          )}
         <Card>
           <CardHeader>
             <CardTitle>
