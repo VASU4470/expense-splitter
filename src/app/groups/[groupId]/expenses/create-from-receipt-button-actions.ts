@@ -1,16 +1,14 @@
 'use server'
 
 import { getCategories } from '@/lib/api'
-import { env } from '@/lib/env'
+import { askClaudeForJson } from '@/lib/claude'
 import { getRuntimeFeatureFlags } from '@/lib/featureFlags'
-import { getOpenAIClient } from '@/lib/openai'
 import { isAllowedUploadUrl } from '@/lib/uploaded-image-url'
 import { formatCategoryForAIPrompt } from '@/lib/utils'
 import { z } from 'zod'
 
-// The model is contractually bound to this shape by `strict: true` below, but
-// the response is still parsed rather than trusted: a self-hosted or older
-// endpoint may ignore the schema.
+// Claude is bound to this shape by structured outputs, but the response is
+// still parsed rather than trusted.
 const receiptResponseSchema = z.object({
   amount: z.number(),
   categoryId: z.string(),
@@ -29,70 +27,40 @@ export async function extractExpenseInformationFromImage(imageUrl: string) {
   }
 
   // Only extract from images the app itself uploaded. Without this, an arbitrary
-  // caller-supplied URL is forwarded to the model, enabling SSRF-via-OpenAI and
+  // caller-supplied URL is forwarded to the model, enabling SSRF-via-the-model and
   // unbounded API spend.
   if (!isAllowedUploadUrl(imageUrl)) {
     throw new Error('Invalid image URL.')
   }
 
   const categories = await getCategories()
-  const openai = getOpenAIClient()
-
-  const completion = await openai.chat.completions.create({
-    model: env.OPENAI_MODEL_RECEIPT_EXTRACT,
-    response_format: {
-      type: 'json_schema',
-      json_schema: {
-        name: 'receipt_response',
-        strict: true,
-        schema: {
-          type: 'object',
-          properties: {
-            amount: { type: 'number' },
-            categoryId: { type: 'string' },
-            date: { type: 'string' },
-            title: { type: 'string' },
-          },
-          required: ['amount', 'categoryId', 'date', 'title'],
-          additionalProperties: false,
-        },
+  const parsed = await askClaudeForJson({
+    jsonSchema: {
+      type: 'object',
+      properties: {
+        amount: { type: 'number' },
+        categoryId: { type: 'string' },
+        date: { type: 'string' },
+        title: { type: 'string' },
       },
+      required: ['amount', 'categoryId', 'date', 'title'],
+      additionalProperties: false,
     },
-    messages: [
+    zodSchema: receiptResponseSchema,
+    content: [
+      { type: 'image', source: { type: 'url', url: imageUrl } },
       {
-        role: 'user',
-        content: [
-          {
-            type: 'text',
-            text: `
-              This image contains a receipt.
-              Read the total amount and store it as a non-formatted number without any other text or currency.
-              Then guess the category for this receipt among the following categories and store its ID: ${categories.map(
-                (category) => formatCategoryForAIPrompt(category),
-              )}.
-              Guess the expense’s date and store it as yyyy-mm-dd.
-              Guess a title for the expense.`,
-          },
-        ],
-      },
-      {
-        role: 'user',
-        content: [{ type: 'image_url', image_url: { url: imageUrl } }],
+        type: 'text',
+        text: `This image contains a receipt.
+Read the total amount and give it as a plain number, without formatting or currency.
+Pick the category for this receipt from these categories and give its ID: ${categories
+          .map((category) => formatCategoryForAIPrompt(category))
+          .join(', ')}.
+Give the expense's date as yyyy-mm-dd.
+Give a short title for the expense.`,
       },
     ],
   })
-
-  const messageContent = completion.choices.at(0)?.message.content
-  const parsed = (() => {
-    if (!messageContent) return null
-    try {
-      return receiptResponseSchema.parse(JSON.parse(messageContent))
-    } catch {
-      // Malformed or schema-violating output: report "nothing extracted"
-      // rather than passing junk on to the expense form.
-      return null
-    }
-  })()
 
   const amount = Number(parsed?.amount)
   return {
