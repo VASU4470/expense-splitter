@@ -11,7 +11,7 @@ const remotePatterns = []
 // S3 Storage
 if (process.env.S3_UPLOAD_ENDPOINT) {
   // custom endpoint for providers other than AWS
-  const url = new URL(process.env.S3_UPLOAD_ENDPOINT);
+  const url = new URL(process.env.S3_UPLOAD_ENDPOINT)
   remotePatterns.push({
     hostname: url.hostname,
   })
@@ -29,12 +29,15 @@ const nextConfig = {
   // stage copies that instead of a full production `node_modules`.
   output: 'standalone',
   images: {
-    remotePatterns
+    remotePatterns,
   },
   reactCompiler: true,
   // Required to run in a codespace (see https://github.com/vercel/next.js/issues/58019)
   experimental: {
     serverActions: {
+      // Snap and split sends a bill photo, shrunk in the browser, to a server
+      // action. The default limit of 1 MB is too tight for a sharp photo.
+      bodySizeLimit: '2mb',
       // localhost:3000 covers local dev and same-host container access; the
       // configured base URL covers a deployment reached under its own domain,
       // whose server actions would otherwise be rejected as cross-origin.

@@ -13,15 +13,17 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { TrackPage } from '@/lib/analytics/track-page'
-import { Plus } from 'lucide-react'
+import { Camera, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useCurrentGroup } from '../current-group-context'
 
 export default function GroupExpensesPageClient({
   enableReceiptExtract,
+  enableSnapSplit,
 }: {
   enableReceiptExtract: boolean
+  enableSnapSplit: boolean
 }) {
   const t = useTranslations('Expenses')
   const { groupId } = useCurrentGroup()
@@ -38,6 +40,16 @@ export default function GroupExpensesPageClient({
           <CardHeader className="p-4 sm:p-6 flex flex-row space-y-0 gap-2">
             <ExportButton groupId={groupId} />
             {enableReceiptExtract && <CreateFromReceiptButton />}
+            {enableSnapSplit && (
+              <Button asChild size="icon" variant="secondary">
+                <Link
+                  href={`/groups/${groupId}/expenses/snap`}
+                  title={t('snapAndSplit')}
+                >
+                  <Camera className="w-4 h-4" />
+                </Link>
+              </Button>
+            )}
             <Button asChild size="icon">
               <Link
                 href={`/groups/${groupId}/expenses/create`}

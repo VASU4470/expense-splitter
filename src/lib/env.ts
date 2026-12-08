@@ -107,10 +107,15 @@ const envSchema = z
       interpretEnvVarAsBool,
       z.boolean().default(false),
     ),
+    // Snap and split: photograph a bill, say who had what. Runtime only.
+    ENABLE_SNAP_SPLIT: z.preprocess(
+      interpretEnvVarAsBool,
+      z.boolean().default(false),
+    ),
     // .trim() guards against a trailing CR from a CRLF (Windows) .env file: a
     // key ending in "\r" would otherwise fail authentication with a 401.
     ANTHROPIC_API_KEY: z.string().trim().optional(),
-    // The Claude model both AI features use. Defaults to claude-opus-5-5.
+    // The Claude model the AI features use. Defaults to claude-opus-5-5.
     CLAUDE_MODEL: z.preprocess(
       interpretBlankEnvVarAsUndefined,
       z.string().trim().optional(),
@@ -188,13 +193,15 @@ const envSchema = z
       })
     }
     if (
-      (enableReceiptExtract || enableCategoryExtract) &&
+      (enableReceiptExtract ||
+        enableCategoryExtract ||
+        env.ENABLE_SNAP_SPLIT) &&
       !env.ANTHROPIC_API_KEY
     ) {
       ctx.addIssue({
         code: ZodIssueCode.custom,
         message:
-          'If ENABLE_RECEIPT_EXTRACT or ENABLE_CATEGORY_EXTRACT is set, then ANTHROPIC_API_KEY must be set too',
+          'If ENABLE_RECEIPT_EXTRACT, ENABLE_CATEGORY_EXTRACT or ENABLE_SNAP_SPLIT is set, then ANTHROPIC_API_KEY must be set too',
       })
     }
     if (env.ANALYTICS_PROVIDER.includes('plausible') && !env.PLAUSIBLE_DOMAIN) {
