@@ -197,19 +197,9 @@ const envSchema = z
           'If ENABLE_GROUP_DELETION is set, then CRON_SECRET must be set too, and /api/cron/purge-deleted-groups called on a schedule',
       })
     }
-    if (
-      (enableReceiptExtract ||
-        enableCategoryExtract ||
-        env.ENABLE_SENTENCE_EXTRACT ||
-        env.ENABLE_SNAP_SPLIT) &&
-      !env.ANTHROPIC_API_KEY
-    ) {
-      ctx.addIssue({
-        code: ZodIssueCode.custom,
-        message:
-          'If ENABLE_RECEIPT_EXTRACT, ENABLE_CATEGORY_EXTRACT, ENABLE_SENTENCE_EXTRACT or ENABLE_SNAP_SPLIT is set, then ANTHROPIC_API_KEY must be set too',
-      })
-    }
+    // No check for ANTHROPIC_API_KEY: every AI feature first reads for free
+    // (rules, or OCR in the browser) and only asks Claude when it is unsure,
+    // so they all work, if less well, without a key or credit.
     if (env.ANALYTICS_PROVIDER.includes('plausible') && !env.PLAUSIBLE_DOMAIN) {
       ctx.addIssue({
         code: ZodIssueCode.custom,

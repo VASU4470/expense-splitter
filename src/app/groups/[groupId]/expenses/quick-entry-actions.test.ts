@@ -14,8 +14,13 @@ jest.mock('@anthropic-ai/sdk', () => ({
     }
   },
 }))
+var mockEnv: { ANTHROPIC_API_KEY?: string } = {
+  ANTHROPIC_API_KEY: 'sk-ant-test',
+}
 jest.mock('../../../../lib/env', () => ({
-  env: { ANTHROPIC_API_KEY: 'sk-ant-test' },
+  get env() {
+    return mockEnv
+  },
 }))
 jest.mock('../../../../lib/featureFlags', () => ({
   getRuntimeFeatureFlags: async () => mockFlags,
@@ -71,17 +76,7 @@ beforeEach(() => {
 })
 
 describe('extractExpenseFromSentence: sample sentences', () => {
-  it('1. paid 1240 for dinner with Ravi and Anu', async () => {
-    respondWith({
-      title: 'Dinner',
-      amount: 1240,
-      payer: 'Vasanth',
-      participants: [
-        { name: 'Vasanth', amount: 0 },
-        { name: 'Ravi', amount: 0 },
-        { name: 'Anu', amount: 0 },
-      ],
-    })
+  it('1. paid 1240 for dinner with Ravi and Anu: read free, no Claude', async () => {
     expect(await run('paid 1240 for dinner with Ravi and Anu')).toEqual({
       title: 'Dinner',
       amount: 1240,
@@ -90,7 +85,9 @@ describe('extractExpenseFromSentence: sample sentences', () => {
       paidFor: even(['p-me', 'p-ravi', 'p-anu']),
       unknownNames: [],
       guessed: [],
+      source: 'local',
     })
+    expect(mockCreate).not.toHaveBeenCalled()
   })
 
   it('2. Hinglish: maine 500 diye chai ke liye sab ke saath', async () => {
@@ -260,25 +257,29 @@ describe('extractExpenseFromSentence: safety', () => {
     expect(mockCreate.mock.calls[0][0].messages[0].content).toHaveLength(300)
   })
 
-  it('treats a refusal or malformed answer as nothing understood', async () => {
+  it('falls back to the free reading when Claude refuses, errors or is not set up', async () => {
     mockCreate.mockResolvedValue({ stop_reason: 'refusal', content: [] })
-    const refused = await run('something')
+    const refused = await run('lunch with Anu')
     respondWith('not json')
-    const malformed = await run('something')
-    for (const result of [refused, malformed]) {
+    const malformed = await run('lunch with Anu')
+    mockCreate.mockRejectedValue(new Error('credit balance is too low'))
+    const failed = await run('lunch with Anu')
+    for (const result of [refused, malformed, failed]) {
       expect(result).toMatchObject({
-        title: '',
+        source: 'local',
+        title: 'Lunch',
         amount: null,
-        paidBy: null,
-        paidFor: even(ALL),
+        paidFor: even(['p-me', 'p-anu']),
       })
-      expect(result.guessed).toEqual([
-        'title',
-        'amount',
-        'payer',
-        'participants',
-      ])
+      expect(result.guessed).toContain('amount')
     }
+    expect(mockCreate).toHaveBeenCalledTimes(3)
+
+    mockCreate.mockClear()
+    mockEnv.ANTHROPIC_API_KEY = undefined
+    expect((await run('lunch with Anu')).source).toBe('local')
+    expect(mockCreate).not.toHaveBeenCalled()
+    mockEnv.ANTHROPIC_API_KEY = 'sk-ant-test'
   })
 
   it('refuses when the feature is off', async () => {

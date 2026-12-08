@@ -1,7 +1,7 @@
 'use server'
 
 import { getCategories } from '@/lib/api'
-import { askClaudeForJson } from '@/lib/claude'
+import { tryClaudeForJson } from '@/lib/claude'
 import { getRuntimeFeatureFlags } from '@/lib/featureFlags'
 import { formatCategoryForAIPrompt } from '@/lib/utils'
 import { z } from 'zod'
@@ -28,7 +28,8 @@ export async function extractCategoryFromTitle(description: string) {
   }
 
   const categories = await getCategories()
-  const parsed = await askClaudeForJson({
+  // Null with no Claude: the category falls back to the first one.
+  const parsed = await tryClaudeForJson({
     jsonSchema: {
       type: 'object',
       properties: { categoryId: { type: 'integer' } },

@@ -142,6 +142,7 @@ describe('readBillInstructions', () => {
         { selected: false, sharedBy: ['p-me', 'p-ravi', 'p-anu'] },
       ],
       unknownNames: [],
+      source: 'claude',
     })
     const request = mockCreate.mock.calls[0][0]
     expect(request.system).toContain('0. "Margherita pizza" 480')
@@ -166,6 +167,24 @@ describe('readBillInstructions', () => {
       sharedBy: ['p-ravi', 'p-anu'],
     })
     expect(result.unknownNames.sort()).toEqual(['Kiran', 'Meera'])
+  })
+
+  it('reads a simple instruction for free, without Claude', async () => {
+    const result = await read('I paid, split with Ravi and Anu')
+    expect(result).toMatchObject({
+      paidBy: 'p-me',
+      people: ['p-me', 'p-ravi', 'p-anu'],
+      source: 'local',
+    })
+    expect(result.items).toHaveLength(3)
+    expect(mockCreate).not.toHaveBeenCalled()
+  })
+
+  it('uses the free reading when Claude fails', async () => {
+    mockCreate.mockRejectedValue(new Error('credit balance is too low'))
+    const result = await read('I paid, beer only for Ravi and me')
+    expect(mockCreate).toHaveBeenCalled()
+    expect(result).toMatchObject({ paidBy: 'p-me', source: 'local' })
   })
 
   it('falls back to everyone when Claude refuses', async () => {

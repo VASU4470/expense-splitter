@@ -1,7 +1,7 @@
 'use server'
 
 import { getCategories } from '@/lib/api'
-import { askClaudeForJson } from '@/lib/claude'
+import { tryClaudeForJson } from '@/lib/claude'
 import { getRuntimeFeatureFlags } from '@/lib/featureFlags'
 import { isAllowedUploadUrl } from '@/lib/uploaded-image-url'
 import { formatCategoryForAIPrompt } from '@/lib/utils'
@@ -34,7 +34,8 @@ export async function extractExpenseInformationFromImage(imageUrl: string) {
   }
 
   const categories = await getCategories()
-  const parsed = await askClaudeForJson({
+  // Null with no Claude (no key or credit): the browser's own reading is used.
+  const parsed = await tryClaudeForJson({
     jsonSchema: {
       type: 'object',
       properties: {

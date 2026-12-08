@@ -10,6 +10,7 @@ import {
   splitBillByItems,
   splitBillEqually,
 } from '@/lib/item-split'
+import { readReceiptOnDevice } from '@/lib/ocr'
 import { randomId } from '@/lib/random'
 import {
   BillInstructionsResult,
@@ -100,6 +101,7 @@ function SnapAndSplitFlow({
   const [photoState, setPhotoState] = useState<
     'none' | 'reading' | 'read' | 'error'
   >('none')
+  const [photoUnsure, setPhotoUnsure] = useState(false)
   const [merchant, setMerchant] = useState('')
   const [date, setDate] = useState<string | null>(null)
 
@@ -141,12 +143,27 @@ function SnapAndSplitFlow({
     if (!file) return
     setStep('details')
     setPhotoState('reading')
+    setPhotoUnsure(false)
     try {
       const shrunk = await shrinkPhoto(file)
       setPhoto({ file, ...shrunk })
-      const result: BillPhotoResult = await readBillPhoto({
-        photo: shrunk.dataUrl,
-      })
+      // Free first: read the photo on this device. Only when the numbers
+      // don't add up, ask Claude; if Claude isn't available either, keep
+      // what the device read for the user to check.
+      const local = await readReceiptOnDevice(shrunk.dataUrl)
+      let result: BillPhotoResult | null = local?.confident ? local : null
+      if (!result) {
+        const fromClaude = await readBillPhoto({ photo: shrunk.dataUrl }).catch(
+          () => null,
+        )
+        if (fromClaude && (fromClaude.items.length || fromClaude.total)) {
+          result = fromClaude
+        } else if (local && (local.items.length || local.total)) {
+          result = local
+          setPhotoUnsure(true)
+        }
+      }
+      if (!result) throw new Error('Nothing read from the photo.')
       setMerchant(result.merchant)
       setDate(result.date)
       setItems(
@@ -383,6 +400,11 @@ function SnapAndSplitFlow({
                         total: money(total),
                       })}
                     </div>
+                    {photoUnsure && (
+                      <div className="text-amber-700 dark:text-amber-400">
+                        {t('checkItems')}
+                      </div>
+                    )}
                   </>
                 )}
                 {photoState === 'error' && (

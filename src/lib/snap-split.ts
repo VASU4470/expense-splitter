@@ -159,6 +159,8 @@ export type BillInstructionsResult = {
   /** One entry per item, in item order. */
   items: { selected: boolean; sharedBy: string[] }[]
   unknownNames: string[]
+  /** Who read the words: the free rules, or Claude. */
+  source?: 'local' | 'claude'
 }
 
 /**

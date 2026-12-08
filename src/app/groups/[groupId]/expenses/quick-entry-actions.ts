@@ -1,8 +1,9 @@
 'use server'
 
 import { getGroup } from '@/lib/api'
-import { askClaudeForJson } from '@/lib/claude'
+import { tryClaudeForJson } from '@/lib/claude'
 import { getRuntimeFeatureFlags } from '@/lib/featureFlags'
+import { parseSentenceLocally } from '@/lib/local-sentence'
 import {
   buildSystemPrompt,
   interpretSentenceResponse,
@@ -43,7 +44,13 @@ export async function extractExpenseFromSentence({
   const participants = group.participants.map(({ id, name }) => ({ id, name }))
   const speaker = participants.find((p) => p.id === activeUserId) ?? null
 
-  const parsed = await askClaudeForJson({
+  // Free first: simple sentences are read by rules, with no API call.
+  const local = parseSentenceLocally(text, participants, speaker?.id ?? null)
+  const { confident, ...localResult } = local
+  if (confident) return { ...localResult, source: 'local' }
+
+  // Not sure: ask Claude, if it is set up and has credit.
+  const parsed = await tryClaudeForJson({
     system: buildSystemPrompt(
       participants.map((p) => p.name),
       speaker?.name ?? null,
@@ -52,6 +59,13 @@ export async function extractExpenseFromSentence({
     jsonSchema: sentenceJsonSchema,
     zodSchema: sentenceResponseSchema,
   })
+  if (parsed) {
+    return {
+      ...interpretSentenceResponse(parsed, participants),
+      source: 'claude',
+    }
+  }
 
-  return interpretSentenceResponse(parsed, participants)
+  // No Claude: show the rules' best guesses, flagged, for the user to fix.
+  return { ...localResult, source: 'local' }
 }

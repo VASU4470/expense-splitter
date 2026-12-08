@@ -27,6 +27,7 @@ import { ToastAction } from '@/components/ui/toast'
 import { useToast } from '@/components/ui/use-toast'
 import { useAnalytics } from '@/lib/analytics/context'
 import { useMediaQuery } from '@/lib/hooks'
+import { readReceiptOnDevice } from '@/lib/ocr'
 import {
   formatCurrency,
   formatDate,
@@ -118,8 +119,20 @@ function ReceiptDialogContent() {
         console.log('Uploading image…')
         let { url } = await uploadToS3(file)
         console.log('Extracting information from receipt…')
-        const { amount, categoryId, date, title } =
-          await extractExpenseInformationFromImage(url)
+        // Free first: read the receipt on this device. Ask Claude only when
+        // the numbers don't add up, and keep the device's reading if Claude
+        // isn't available.
+        const local = await readReceiptOnDevice(file)
+        const fromClaude =
+          local?.confident && local.total !== null
+            ? null
+            : await extractExpenseInformationFromImage(url)
+        const useLocal = !fromClaude || fromClaude.amount === null
+        const amount = useLocal ? (local?.total ?? null) : fromClaude.amount
+        const categoryId = fromClaude?.categoryId ?? null
+        const date = (useLocal ? local?.date : fromClaude.date) ?? null
+        const title =
+          (useLocal ? local?.merchant || null : fromClaude.title) ?? null
         const { width, height } = await getImageData(file)
         setReceiptInfo({ amount, categoryId, date, title, url, width, height })
       } catch (err) {

@@ -677,6 +677,7 @@
     "photoAttached": "Receipt photo attached",
     "photoNotKept": "Photo storage is off, so the photo isn't attached",
     "save": "Save to {group}",
-    "saveError": "Couldn't save the expense. Try again."
+    "saveError": "Couldn't save the expense. Try again.",
+    "checkItems": "Some lines may be misread: check the items and total on the next step."
   }
 }
