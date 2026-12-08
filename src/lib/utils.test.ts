@@ -1,5 +1,10 @@
 import { Currency } from './currency'
-import { dateOnlyToLocalDate, formatCurrency, formatDateOnly } from './utils'
+import {
+  dateOnlyToLocalDate,
+  formatCurrency,
+  formatDateOnly,
+  numberLocaleFor,
+} from './utils'
 
 describe('formatCurrency', () => {
   const currency: Currency = {
@@ -77,6 +82,33 @@ describe('formatCurrency', () => {
       ).toBe(variation.result)
     })
   }
+})
+
+describe('formatCurrency with Indian rupees', () => {
+  const inr: Currency = {
+    name: 'Indian Rupee',
+    symbol_native: '₹',
+    symbol: '₹',
+    code: 'INR',
+    name_plural: 'Indian rupees',
+    rounding: 0,
+    decimal_digits: 2,
+  }
+
+  it('uses Indian digit grouping for English locales', () => {
+    expect(formatCurrency(inr, 12400000, 'en-US')).toBe('₹1,24,000.00')
+    expect(formatCurrency(inr, 12400000, 'en-GB')).toBe('₹1,24,000.00')
+  })
+
+  it('keeps paise', () => {
+    expect(formatCurrency(inr, 41333, 'en-US')).toBe('₹413.33')
+  })
+
+  it('leaves other languages and other currencies alone', () => {
+    expect(numberLocaleFor(inr, 'de-DE')).toBe('de-DE')
+    expect(numberLocaleFor({ code: 'USD' }, 'en-US')).toBe('en-US')
+    expect(numberLocaleFor({ code: '' }, 'en-US')).toBe('en-US')
+  })
 })
 
 describe('dateOnlyToLocalDate', () => {

@@ -23,6 +23,9 @@ services:
       POSTGRES_PRISMA_URL: postgresql://postgres:e2e@db:5432/spliit_e2e
       POSTGRES_URL_NON_POOLING: postgresql://postgres:e2e@db:5432/spliit_e2e
       NEXT_TELEMETRY_DISABLED: '1'
+      # The app defaults new groups to INR; the e2e specs were written for USD
+      # amounts (see money() in e2e/ui.ts), so pin USD here.
+      DEFAULT_CURRENCY_CODE: USD
     restart: 'no'
     depends_on:
       db:
