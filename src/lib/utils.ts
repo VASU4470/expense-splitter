@@ -67,13 +67,27 @@ export function formatCategoryForAIPrompt(category: Category) {
  * They are are therefore integer representations of the amount (e.g. 100 for USD 1.00).
  * Set this to `true` if you need to pass a value with decimal fractions instead (e.g. 1.00 for USD 1.00).
  */
+/**
+ * Rupee amounts read naturally only with Indian digit grouping (₹1,24,000).
+ * Generic English locales group in thousands (₹124,000), so for INR we switch
+ * any English UI locale to `en-IN`. Other languages keep their own
+ * conventions, and other currencies are untouched.
+ */
+export function numberLocaleFor(
+  currency: Pick<Currency, 'code'>,
+  locale: string,
+): string {
+  if (currency.code === 'INR' && /^en(-|$)/i.test(locale)) return 'en-IN'
+  return locale
+}
+
 export function formatCurrency(
   currency: Currency,
   amount: number,
   locale: string,
   fractions?: boolean,
 ) {
-  const format = new Intl.NumberFormat(locale, {
+  const format = new Intl.NumberFormat(numberLocaleFor(currency, locale), {
     minimumFractionDigits: currency.decimal_digits,
     maximumFractionDigits: currency.decimal_digits,
     style: 'currency',
