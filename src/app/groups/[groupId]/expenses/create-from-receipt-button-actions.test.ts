@@ -4,19 +4,18 @@ import { extractExpenseInformationFromImage } from './create-from-receipt-button
 // `var` reached through an arrow.
 var mockCreate = jest.fn()
 
-jest.mock('openai', () => ({
+jest.mock('@anthropic-ai/sdk', () => ({
   __esModule: true,
   default: class {
-    chat = {
-      completions: { create: (...args: unknown[]) => mockCreate(...args) },
+    beta = {
+      messages: { create: (...args: unknown[]) => mockCreate(...args) },
     }
   },
 }))
 jest.mock('../../../../lib/env', () => ({
   env: {
-    OPENAI_API_KEY: 'sk-test',
-    OPENAI_BASE_URL: undefined,
-    OPENAI_MODEL_RECEIPT_EXTRACT: 'test-vision-model',
+    ANTHROPIC_API_KEY: 'sk-ant-test',
+    CLAUDE_MODEL: 'test-vision-model',
   },
 }))
 jest.mock('../../../../lib/featureFlags', () => ({
@@ -34,8 +33,11 @@ jest.mock('../../../../lib/uploaded-image-url', () => ({
 
 const IMAGE = 'https://uploads.test/receipt.jpg'
 
-function respondWith(content: string | null) {
-  mockCreate.mockResolvedValue({ choices: [{ message: { content } }] })
+function respondWith(content: string | null, stop_reason = 'end_turn') {
+  mockCreate.mockResolvedValue({
+    stop_reason,
+    content: content === null ? [] : [{ type: 'text', text: content }],
+  })
 }
 
 const NOTHING_EXTRACTED = {
@@ -79,7 +81,7 @@ describe('extractExpenseInformationFromImage', () => {
     expect(info.amount).toBe(42.5)
   })
 
-  it('asks for a strict JSON schema, and for the configured model', async () => {
+  it('sends the image to the configured model with a JSON schema', async () => {
     respondWith(
       JSON.stringify({
         amount: 1,
@@ -92,8 +94,11 @@ describe('extractExpenseInformationFromImage', () => {
 
     const request = mockCreate.mock.calls[0][0]
     expect(request.model).toBe('test-vision-model')
-    expect(request.response_format.type).toBe('json_schema')
-    expect(request.response_format.json_schema.strict).toBe(true)
+    expect(request.output_config.format.type).toBe('json_schema')
+    expect(request.messages[0].content[0]).toEqual({
+      type: 'image',
+      source: { type: 'url', url: IMAGE },
+    })
   })
 
   it.each([

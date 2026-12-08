@@ -1,22 +1,21 @@
 import { extractCategoryFromTitle } from './expense-form-actions'
 
 // `var` and the indirection through an arrow keep the mock reachable if Jest
-// evaluation order changes. The OpenAI client is constructed lazily.
+// evaluation order changes. The Claude client is constructed lazily.
 var mockCreate = jest.fn()
 
-jest.mock('openai', () => ({
+jest.mock('@anthropic-ai/sdk', () => ({
   __esModule: true,
   default: class {
-    chat = {
-      completions: { create: (...args: unknown[]) => mockCreate(...args) },
+    beta = {
+      messages: { create: (...args: unknown[]) => mockCreate(...args) },
     }
   },
 }))
 jest.mock('../lib/env', () => ({
   env: {
-    OPENAI_API_KEY: 'sk-test',
-    OPENAI_BASE_URL: undefined,
-    OPENAI_MODEL_CATEGORY_EXTRACT: 'test-model',
+    ANTHROPIC_API_KEY: 'sk-ant-test',
+    CLAUDE_MODEL: 'test-model',
   },
 }))
 jest.mock('../lib/featureFlags', () => ({
@@ -29,8 +28,11 @@ jest.mock('../lib/api', () => ({
   ],
 }))
 
-function respondWith(content: string | null) {
-  mockCreate.mockResolvedValue({ choices: [{ message: { content } }] })
+function respondWith(content: string | null, stop_reason = 'end_turn') {
+  mockCreate.mockResolvedValue({
+    stop_reason,
+    content: content === null ? [] : [{ type: 'text', text: content }],
+  })
 }
 
 describe('extractCategoryFromTitle', () => {
@@ -43,17 +45,14 @@ describe('extractCategoryFromTitle', () => {
     })
   })
 
-  it('asks for a strict JSON schema, and for the configured model', async () => {
+  it('asks the configured model for a JSON schema', async () => {
     respondWith(JSON.stringify({ categoryId: 4 }))
     await extractCategoryFromTitle('Taxi to the airport')
 
     const request = mockCreate.mock.calls[0][0]
     expect(request.model).toBe('test-model')
-    expect(request.response_format.type).toBe('json_schema')
-    expect(request.response_format.json_schema.strict).toBe(true)
-    // Both were tuned for a free-text answer and are rejected by the models
-    // that support structured outputs.
-    expect(request.max_tokens).toBeUndefined()
+    expect(request.output_config.format.type).toBe('json_schema')
+    // Sampling parameters are not supported alongside thinking.
     expect(request.temperature).toBeUndefined()
   })
 
@@ -66,7 +65,7 @@ describe('extractCategoryFromTitle', () => {
   })
 
   // Everything below must degrade to the "General" fallback rather than throw:
-  // a self-hosted endpoint may ignore the schema entirely.
+  // the response is parsed rather than trusted.
   it.each([
     ['an id that does not exist', JSON.stringify({ categoryId: 9999 })],
     ['a value of the wrong type', JSON.stringify({ categoryId: 'four' })],
