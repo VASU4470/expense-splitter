@@ -26,6 +26,7 @@ export async function getRuntimeFeatureFlags() {
       env.NEXT_PUBLIC_ENABLE_CATEGORY_EXTRACT,
     // No NEXT_PUBLIC_* counterpart for these: they were never build-time.
     enableSentenceExtract: parseFlag(process.env.ENABLE_SENTENCE_EXTRACT),
+    enableSnapSplit: parseFlag(process.env.ENABLE_SNAP_SPLIT),
     enableGroupDeletion: parseFlag(process.env.ENABLE_GROUP_DELETION),
   }
 }
