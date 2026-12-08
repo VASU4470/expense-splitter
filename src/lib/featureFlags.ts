@@ -24,7 +24,8 @@ export async function getRuntimeFeatureFlags() {
     enableCategoryExtract:
       parseFlag(process.env.ENABLE_CATEGORY_EXTRACT) ||
       env.NEXT_PUBLIC_ENABLE_CATEGORY_EXTRACT,
-    // No NEXT_PUBLIC_* counterpart: this one was never build-time.
+    // No NEXT_PUBLIC_* counterpart for these: they were never build-time.
+    enableEmailSignIn: parseFlag(process.env.ENABLE_EMAIL_SIGN_IN),
     enableGroupDeletion: parseFlag(process.env.ENABLE_GROUP_DELETION),
   }
 }

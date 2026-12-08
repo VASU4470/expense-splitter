@@ -34,6 +34,19 @@ export function saveRecentGroup(group: RecentGroup) {
   )
 }
 
+/**
+ * Add groups this device hasn't seen, such as those of a signed-in account,
+ * after the ones it has. Returns whether anything was added.
+ */
+export function mergeRecentGroups(groups: RecentGroup[]) {
+  const recentGroups = getRecentGroups()
+  const known = new Set(recentGroups.map((group) => group.id))
+  const added = groups.filter((group) => !known.has(group.id))
+  if (added.length === 0) return false
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...recentGroups, ...added]))
+  return true
+}
+
 export function deleteRecentGroup(group: RecentGroup) {
   const recentGroups = getRecentGroups()
   localStorage.setItem(

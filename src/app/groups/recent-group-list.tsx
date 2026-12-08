@@ -1,11 +1,13 @@
 'use client'
 
+import { syncAccountGroups } from '@/app/account-actions'
 import { AddGroupByUrlButton } from '@/app/groups/add-group-by-url-button'
 import {
   forgetGroups,
   getArchivedGroups,
   getRecentGroups,
   getStarredGroups,
+  mergeRecentGroups,
   RecentGroups,
 } from '@/app/groups/recent-groups-helpers'
 import { Button } from '@/components/ui/button'
@@ -87,6 +89,13 @@ export function RecentGroupList() {
 
   useEffect(() => {
     loadGroups()
+    // When signed in, this device's groups join the account, and the
+    // account's groups from other devices join this list.
+    syncAccountGroups(getRecentGroups().map((group) => group.id))
+      .then((accountGroups) => {
+        if (accountGroups && mergeRecentGroups(accountGroups)) loadGroups()
+      })
+      .catch(() => {})
   }, [loadGroups])
 
   if (state.status === 'pending') return null
