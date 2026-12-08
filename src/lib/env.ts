@@ -126,23 +126,11 @@ const envSchema = z
     ),
     // .trim() guards against a trailing CR from a CRLF (Windows) .env file: a
     // key ending in "\r" would otherwise fail authentication with a 401.
-    OPENAI_API_KEY: z.string().trim().optional(),
-    // Optional OpenAI-compatible endpoint (a self-hosted or alternative
-    // provider). When unset the SDK's default — the official API — is used.
-    OPENAI_BASE_URL: z.preprocess(
+    ANTHROPIC_API_KEY: z.string().trim().optional(),
+    // The Claude model both AI features use. Defaults to claude-opus-5-5.
+    CLAUDE_MODEL: z.preprocess(
       interpretBlankEnvVarAsUndefined,
-      z.string().trim().url().optional(),
-    ),
-    // The models each feature uses. Both default to what the code used before
-    // they were configurable; a provider set through OPENAI_BASE_URL will
-    // almost certainly need different names.
-    OPENAI_MODEL_RECEIPT_EXTRACT: z.preprocess(
-      interpretBlankEnvVarAsUndefined,
-      z.string().trim().default('gpt-5-nano'),
-    ),
-    OPENAI_MODEL_CATEGORY_EXTRACT: z.preprocess(
-      interpretBlankEnvVarAsUndefined,
-      z.string().trim().default('gpt-5-nano'),
+      z.string().trim().optional(),
     ),
     // Analytics is disabled unless a provider is selected. Several can be
     // listed, comma-separated, to report to all of them at once. These are read
@@ -218,12 +206,12 @@ const envSchema = z
     }
     if (
       (enableReceiptExtract || enableCategoryExtract) &&
-      !env.OPENAI_API_KEY
+      !env.ANTHROPIC_API_KEY
     ) {
       ctx.addIssue({
         code: ZodIssueCode.custom,
         message:
-          'If ENABLE_RECEIPT_EXTRACT or ENABLE_CATEGORY_EXTRACT is set, then OPENAI_API_KEY must be set too',
+          'If ENABLE_RECEIPT_EXTRACT or ENABLE_CATEGORY_EXTRACT is set, then ANTHROPIC_API_KEY must be set too',
       })
     }
     if (env.ANALYTICS_PROVIDER.includes('plausible') && !env.PLAUSIBLE_DOMAIN) {
