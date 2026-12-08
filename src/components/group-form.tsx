@@ -66,7 +66,7 @@ export function GroupForm({
   group,
   onSubmit,
   protectedParticipantIds = [],
-  defaultCurrencyCode = 'USD',
+  defaultCurrencyCode = 'INR',
   enableGroupDeletion = false,
 }: Props) {
   const locale = useLocale()
