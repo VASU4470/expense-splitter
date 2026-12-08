@@ -1,0 +1,62 @@
+import Anthropic from '@anthropic-ai/sdk'
+import type { BetaContentBlockParam } from '@anthropic-ai/sdk/resources/beta/messages/messages'
+import type { z } from 'zod'
+import { env } from './env'
+
+export const DEFAULT_CLAUDE_MODEL = 'claude-opus-5-5'
+
+/**
+ * Build a Claude client when needed.
+ */
+export function getClaudeClient() {
+  const apiKey = env.ANTHROPIC_API_KEY
+  if (!apiKey) {
+    throw new Error('ANTHROPIC_API_KEY is not set.')
+  }
+  return new Anthropic({ apiKey })
+}
+
+/**
+ * Ask Claude for a JSON object matching `jsonSchema`, and parse it with
+ * `zodSchema`. Returns null when Claude refuses, or when the answer does not
+ * match the schema: callers treat that as "nothing extracted".
+ */
+export async function askClaudeForJson<T>({
+  system,
+  content,
+  jsonSchema,
+  zodSchema,
+}: {
+  system?: string
+  content: string | BetaContentBlockParam[]
+  jsonSchema: Record<string, unknown>
+  zodSchema: z.ZodType<T>
+}): Promise<T | null> {
+  const client = getClaudeClient()
+  const response = await client.beta.messages.create({
+    model: env.CLAUDE_MODEL ?? DEFAULT_CLAUDE_MODEL,
+    max_tokens: 16000,
+    // If the model is overloaded, let the API retry on a fallback model.
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    // These are short extraction tasks: little thinking needed.
+    output_config: {
+      effort: 'low',
+      format: { type: 'json_schema', schema: jsonSchema },
+    },
+    ...(system ? { system } : {}),
+    messages: [{ role: 'user', content }],
+  })
+
+  if (response.stop_reason === 'refusal') return null
+
+  const text = response.content
+    .map((block) => (block.type === 'text' ? block.text : ''))
+    .join('')
+  if (!text) return null
+  try {
+    return zodSchema.parse(JSON.parse(text))
+  } catch {
+    return null
+  }
+}
