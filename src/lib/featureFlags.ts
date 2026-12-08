@@ -25,6 +25,7 @@ export async function getRuntimeFeatureFlags() {
       parseFlag(process.env.ENABLE_CATEGORY_EXTRACT) ||
       env.NEXT_PUBLIC_ENABLE_CATEGORY_EXTRACT,
     // No NEXT_PUBLIC_* counterpart for these: they were never build-time.
+    enableSentenceExtract: parseFlag(process.env.ENABLE_SENTENCE_EXTRACT),
     enableEmailSignIn: parseFlag(process.env.ENABLE_EMAIL_SIGN_IN),
     enableGroupDeletion: parseFlag(process.env.ENABLE_GROUP_DELETION),
   }
