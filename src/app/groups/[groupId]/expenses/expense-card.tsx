@@ -79,19 +79,26 @@ export function ExpenseCard({
       data-testid="expense-card"
       data-expense-id={expense.id}
       className={cn(
-        'flex justify-between sm:mx-6 px-4 sm:rounded-lg sm:pr-2 sm:pl-4 py-4 text-sm cursor-pointer hover:bg-accent gap-1 items-stretch',
+        'flex justify-between sm:mx-3 px-4 sm:rounded-xl sm:pr-2 sm:pl-3 py-3.5 text-sm cursor-pointer hover:bg-muted gap-3 items-start',
         expense.isReimbursement && 'italic',
       )}
       onClick={() => {
         router.push(`/groups/${groupId}/expenses/${expense.id}/edit`)
       }}
     >
-      <CategoryIcon
-        category={expense.category}
-        className="w-4 h-4 mr-2 mt-0.5 text-muted-foreground"
-      />
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent">
+        <CategoryIcon
+          category={expense.category}
+          className="w-[18px] h-[18px]"
+        />
+      </span>
       <div className="flex-1">
-        <div className={cn('mb-1', expense.isReimbursement && 'italic')}>
+        <div
+          className={cn(
+            'mb-0.5 text-[15px] font-semibold',
+            expense.isReimbursement && 'italic font-normal',
+          )}
+        >
           {expense.title}
         </div>
         <div className="text-xs text-muted-foreground">
@@ -101,10 +108,10 @@ export function ExpenseCard({
           <ActiveUserBalance {...{ groupId, currency, expense }} />
         </div>
       </div>
-      <div className="flex flex-col justify-between items-end">
+      <div className="flex flex-col items-end gap-0.5 self-stretch">
         <div
           className={cn(
-            'tabular-nums whitespace-nowrap',
+            'amount text-base whitespace-nowrap',
             expense.isReimbursement ? 'italic' : 'font-bold',
           )}
         >

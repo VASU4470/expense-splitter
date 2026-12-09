@@ -60,3 +60,25 @@ export async function askClaudeForJson<T>({
     return null
   }
 }
+
+/** Whether an API key is set, so Claude can be asked at all. */
+export function isClaudeConfigured() {
+  return !!env.ANTHROPIC_API_KEY
+}
+
+/**
+ * Like askClaudeForJson, but never throws: with no API key, no credit, or any
+ * other API error it returns null, so callers fall back to the free local
+ * reading or the form.
+ */
+export async function tryClaudeForJson<T>(
+  args: Parameters<typeof askClaudeForJson<T>>[0],
+): Promise<T | null> {
+  if (!isClaudeConfigured()) return null
+  try {
+    return await askClaudeForJson(args)
+  } catch (error) {
+    console.warn('[claude] Request failed, using the fallback:', error)
+    return null
+  }
+}

@@ -54,9 +54,9 @@ export const DeleteGroupNotice = () => {
   }
 
   return (
-    <Card className="border-red-700">
+    <Card className="border-destructive">
       <CardHeader>
-        <CardTitle className="text-red-700">{t('title')}</CardTitle>
+        <CardTitle className="text-destructive">{t('title')}</CardTitle>
         <CardDescription>
           {canRestore
             ? t('description', {

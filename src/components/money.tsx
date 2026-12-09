@@ -22,9 +22,9 @@ export function Money({
     <span
       className={cn(
         colored && amount <= 1
-          ? 'text-red-600'
+          ? 'text-loss'
           : colored && amount >= 1
-            ? 'text-green-600'
+            ? 'text-gain'
             : '',
         bold && 'font-bold',
       )}

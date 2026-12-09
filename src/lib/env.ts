@@ -89,6 +89,23 @@ const envSchema = z
       interpretBlankEnvVarAsUndefined,
       z.string().trim().optional(),
     ),
+    // Optional email-link sign-in, so a user's groups follow them across
+    // devices. Links are sent with Resend; without RESEND_API_KEY they are
+    // only printed to the server log, which is meant for development.
+    ENABLE_EMAIL_SIGN_IN: z.preprocess(
+      interpretEnvVarAsBool,
+      z.boolean().default(false),
+    ),
+    RESEND_API_KEY: z.preprocess(
+      interpretBlankEnvVarAsUndefined,
+      z.string().trim().optional(),
+    ),
+    // Sender of sign-in emails, such as "Splitter <sign-in@example.com>".
+    // Resend only sends from a domain verified with it.
+    EMAIL_FROM: z.preprocess(
+      interpretBlankEnvVarAsUndefined,
+      z.string().trim().optional(),
+    ),
     NEXT_PUBLIC_ENABLE_RECEIPT_EXTRACT: z.preprocess(
       interpretEnvVarAsBool,
       z.boolean().default(false),
@@ -197,19 +214,9 @@ const envSchema = z
           'If ENABLE_GROUP_DELETION is set, then CRON_SECRET must be set too, and /api/cron/purge-deleted-groups called on a schedule',
       })
     }
-    if (
-      (enableReceiptExtract ||
-        enableCategoryExtract ||
-        env.ENABLE_SENTENCE_EXTRACT ||
-        env.ENABLE_SNAP_SPLIT) &&
-      !env.ANTHROPIC_API_KEY
-    ) {
-      ctx.addIssue({
-        code: ZodIssueCode.custom,
-        message:
-          'If ENABLE_RECEIPT_EXTRACT, ENABLE_CATEGORY_EXTRACT, ENABLE_SENTENCE_EXTRACT or ENABLE_SNAP_SPLIT is set, then ANTHROPIC_API_KEY must be set too',
-      })
-    }
+    // No check for ANTHROPIC_API_KEY: every AI feature first reads for free
+    // (rules, or OCR in the browser) and only asks Claude when it is unsure,
+    // so they all work, if less well, without a key or credit.
     if (env.ANALYTICS_PROVIDER.includes('plausible') && !env.PLAUSIBLE_DOMAIN) {
       ctx.addIssue({
         code: ZodIssueCode.custom,

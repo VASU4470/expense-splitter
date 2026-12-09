@@ -1,8 +1,9 @@
 'use server'
 
 import { getGroup } from '@/lib/api'
-import { askClaudeForJson } from '@/lib/claude'
+import { tryClaudeForJson } from '@/lib/claude'
 import { getRuntimeFeatureFlags } from '@/lib/featureFlags'
+import { parseSentenceLocally } from '@/lib/local-sentence'
 import {
   BillInstructionsResult,
   BillPhotoResult,
@@ -47,7 +48,9 @@ export async function readBillPhoto({
   if (!match) throw new Error('Invalid photo.')
   const [, mediaType, data] = match
 
-  const parsed = await askClaudeForJson({
+  // The browser reads the photo first, for free; this runs only when that
+  // was not sure. With no Claude (no key or credit) nothing is read here.
+  const parsed = await tryClaudeForJson({
     jsonSchema: photoJsonSchema,
     zodSchema: photoResponseSchema,
     content: [
@@ -98,7 +101,40 @@ export async function readBillInstructions({
   const participants = group.participants.map(({ id, name }) => ({ id, name }))
   const speaker = participants.find((p) => p.id === activeUserId) ?? null
 
-  const parsed = await askClaudeForJson({
+  // Free first: "I paid, split with Ravi and Anu" needs no AI. Anything that
+  // names items, or leaves some out, goes to Claude.
+  const local = parseSentenceLocally(words, participants, speaker?.id ?? null)
+  const localPeople = local.guessed.includes('participants')
+    ? participants.map((p) => p.id)
+    : local.paidFor.map((p) => p.participantId)
+  const localResult: BillInstructionsResult = {
+    title: local.title,
+    paidBy: local.guessed.includes('payer') ? null : local.paidBy,
+    people: localPeople,
+    items: billItems.map(() => ({ selected: true, sharedBy: localPeople })),
+    unknownNames: local.unknownNames,
+    source: 'local',
+  }
+  const lower = words.toLocaleLowerCase()
+  const namesAnItem = billItems.some((item) =>
+    item.name
+      .toLocaleLowerCase()
+      .split(/[^\p{L}]+/u)
+      .some((word) => word.length >= 3 && lower.includes(word)),
+  )
+  if (
+    localResult.paidBy &&
+    !local.guessed.includes('participants') &&
+    local.unknownNames.length === 0 &&
+    !namesAnItem &&
+    !/\b(only|just|except|alone|not|leave|without|minus|mine|chhod|nahi)\b/.test(
+      lower,
+    )
+  ) {
+    return localResult
+  }
+
+  const parsed = await tryClaudeForJson({
     system: buildInstructionsPrompt({
       memberNames: participants.map((p) => p.name),
       speakerName: speaker?.name ?? null,
@@ -109,5 +145,10 @@ export async function readBillInstructions({
     jsonSchema: instructionsJsonSchema,
     zodSchema: instructionsResponseSchema,
   })
-  return interpretInstructionsResponse(parsed, participants, billItems.length)
+  // No Claude: the free reading's best guesses, for the user to check.
+  if (!parsed) return localResult
+  return {
+    ...interpretInstructionsResponse(parsed, participants, billItems.length),
+    source: 'claude',
+  }
 }

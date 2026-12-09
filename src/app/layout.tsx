@@ -1,4 +1,6 @@
 import { ApplePwaSplash } from '@/app/apple-pwa-splash'
+import { AccountMenu } from '@/components/account-menu'
+import { Logo } from '@/components/brand/logo'
 import { LocaleSwitcher } from '@/components/locale-switcher'
 import { ProgressBar } from '@/components/progress-bar'
 import { ServiceWorkerRegistration } from '@/components/service-worker-registration'
@@ -8,30 +10,40 @@ import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/toaster'
 import { Analytics } from '@/lib/analytics/analytics'
 import { getAnalyticsConfig } from '@/lib/analytics/config'
+import { APP_DESCRIPTION, APP_NAME, BRAND_INK } from '@/lib/brand'
 import { effectiveBaseUrl } from '@/lib/env'
 import { TRPCProvider } from '@/trpc/client'
 import type { Metadata, Viewport } from 'next'
 import { NextIntlClientProvider, useTranslations } from 'next-intl'
 import { getLocale, getMessages, getTranslations } from 'next-intl/server'
-import Image from 'next/image'
+import { Bricolage_Grotesque, Figtree } from 'next/font/google'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import './globals.css'
+
+const displayFont = Bricolage_Grotesque({
+  subsets: ['latin'],
+  variable: '--font-display',
+  display: 'swap',
+})
+const bodyFont = Figtree({
+  subsets: ['latin'],
+  variable: '--font-body',
+  display: 'swap',
+})
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Homepage')
   return {
     metadataBase: new URL(effectiveBaseUrl),
     title: {
-      default: t('metaTitle'),
-      template: '%s · Spliit',
+      default: t('metaTitle', { appName: APP_NAME }),
+      template: `%s · ${APP_NAME}`,
     },
-    description:
-      'Spliit is a minimalist web application to share expenses with friends and family. No ads, no account, no problem.',
+    description: APP_DESCRIPTION,
     openGraph: {
-      title: t('metaTitle'),
-      description:
-        'Spliit is a minimalist web application to share expenses with friends and family. No ads, no account, no problem.',
+      title: t('metaTitle', { appName: APP_NAME }),
+      description: APP_DESCRIPTION,
       images: `/banner.png`,
       type: 'website',
       url: '/',
@@ -39,15 +51,14 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: {
       card: 'summary_large_image',
       images: `/banner.png`,
-      title: t('metaTitle'),
-      description:
-        'Spliit is a minimalist web application to share expenses with friends and family. No ads, no account, no problem.',
+      title: t('metaTitle', { appName: APP_NAME }),
+      description: APP_DESCRIPTION,
     },
     appleWebApp: {
       capable: true,
-      title: 'Spliit',
+      title: APP_NAME,
     },
-    applicationName: 'Spliit',
+    applicationName: APP_NAME,
     icons: [
       {
         url: '/android-chrome-192x192.png',
@@ -64,86 +75,63 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#047857',
+  themeColor: BRAND_INK,
 }
 
 function Content({ children }: { children: React.ReactNode }) {
   const t = useTranslations()
   return (
     <TRPCProvider>
-      <header className="fixed top-0 left-0 right-0 h-16 flex justify-between bg-white dark:bg-gray-950 bg-opacity-50 dark:bg-opacity-50 p-2 border-b backdrop-blur-sm z-50">
-        <Link
-          className="flex items-center gap-2 hover:scale-105 transition-transform"
-          href="/"
-        >
-          <h1>
-            <Image
-              src="/logo-with-text.png"
-              className="m-1 h-auto w-auto"
-              width={(35 * 522) / 180}
-              height={35}
-              alt="Spliit"
-            />
-          </h1>
-        </Link>
-        <div role="navigation" aria-label="Menu" className="flex">
-          <ul className="flex items-center text-sm">
-            <li>
-              <Button
-                variant="ghost"
-                size="sm"
-                asChild
-                className="-my-3 text-primary"
-              >
-                <Link href="/groups">{t('Header.groups')}</Link>
-              </Button>
-            </li>
-            <li>
-              <LocaleSwitcher />
-            </li>
-            <li>
-              <ThemeToggle />
-            </li>
-          </ul>
+      <header className="fixed top-0 left-0 right-0 h-16 z-50 border-b bg-background/80 backdrop-blur-md">
+        <div className="mx-auto flex h-full max-w-screen-md items-center justify-between px-4">
+          <Link
+            href="/"
+            className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Logo className="text-xl" />
+          </Link>
+          <nav aria-label="Menu">
+            <ul className="flex items-center gap-1 text-sm">
+              <li>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link href="/groups">{t('Header.groups')}</Link>
+                </Button>
+              </li>
+              <li>
+                <LocaleSwitcher />
+              </li>
+              <li>
+                <ThemeToggle />
+              </li>
+              <li>
+                <AccountMenu />
+              </li>
+            </ul>
+          </nav>
         </div>
       </header>
 
       <div className="pt-16 flex-1 flex flex-col">{children}</div>
 
-      <footer className="sm:p-8 md:p-16 sm:mt-16 sm:text-sm md:text-base md:mt-32 bg-slate-50 dark:bg-card border-t p-6 mt-8 flex flex-col sm:flex-row sm:justify-between gap-4 text-xs [&_a]:underline">
-        <div className="flex flex-col space-y-2">
-          <div className="sm:text-lg font-semibold text-base flex space-x-2 items-center">
-            <Link className="flex items-center gap-2" href="/">
-              <Image
-                src="/logo-with-text.png"
-                className="m-1 h-auto w-auto"
-                width={(35 * 522) / 180}
-                height={35}
-                alt="Spliit"
-              />
-            </Link>
-          </div>
-          <div className="flex flex-col space-y a--no-underline-text-white">
-            <span>{t('Footer.madeIn')}</span>
-            <span>
-              {t.rich('Footer.builtBy', {
-                author: (txt) => (
-                  <a href="https://scastiel.dev" target="_blank" rel="noopener">
-                    {txt}
-                  </a>
-                ),
-                source: (txt) => (
-                  <a
-                    href="https://github.com/spliit-app/spliit/graphs/contributors"
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    {txt}
-                  </a>
-                ),
-              })}
-            </span>
-          </div>
+      <footer className="mt-16 border-t">
+        <div className="mx-auto flex max-w-screen-md flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <Logo className="text-lg" />
+          <p>
+            {t('Footer.madeIn')}{' '}
+            {t.rich('Footer.builtBy', {
+              author: (txt) => <>{txt}</>,
+              source: (txt) => (
+                <a
+                  href="https://github.com/spliit-app/spliit"
+                  target="_blank"
+                  rel="noopener"
+                  className="underline decoration-primary decoration-2 underline-offset-4"
+                >
+                  {txt}
+                </a>
+              ),
+            })}
+          </p>
         </div>
       </footer>
       <Toaster />
@@ -165,8 +153,10 @@ export default async function RootLayout({
       dir={['ar', 'he'].includes(locale) ? 'rtl' : 'ltr'}
       suppressHydrationWarning
     >
-      <ApplePwaSplash icon="/logo-with-text.png" color="#047857" />
-      <body className="min-h-[100dvh] flex flex-col items-stretch bg-slate-50 bg-opacity-30 dark:bg-background">
+      <ApplePwaSplash icon="/logo-with-text.png" color={BRAND_INK} />
+      <body
+        className={`${displayFont.variable} ${bodyFont.variable} min-h-[100dvh] flex flex-col items-stretch bg-background antialiased`}
+      >
         <NextIntlClientProvider messages={messages}>
           {/* Rendered inside the provider because it reads translations via
               `useTranslations`, which needs NextIntlClientProvider in its

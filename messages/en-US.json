@@ -1,11 +1,24 @@
 {
   "Homepage": {
-    "title": "Share <strong>Expenses</strong> with <strong>Friends & Family</strong>",
-    "metaTitle": "Spliit · Share Expenses with Friends & Family",
-    "description": "Welcome to your new <strong>Spliit</strong> instance !",
+    "title": "Split the bill, keep the friends.",
+    "metaTitle": "{appName}: split expenses with friends",
+    "description": "{appName} adds up who paid for what on trips, dinners and shared flats, then shows everyone how to settle up. No ads, no sign-up.",
     "button": {
-      "groups": "Go to groups",
+      "groups": "Your groups",
+      "create": "Start a group",
       "github": "GitHub"
+    },
+    "example": {
+      "group": "Goa trip",
+      "people": "4 people",
+      "spent": "Spent together",
+      "youGetBack": "You get back",
+      "settle": "Anu pays Ravi"
+    },
+    "points": {
+      "type": "Type “paid 1240 for dinner with Ravi and Anu” and it fills in the rest.",
+      "snap": "Snap a bill and tick who had what, item by item.",
+      "settle": "See the fewest payments that settle everyone up."
     }
   },
   "Header": {
@@ -19,13 +32,13 @@
     "retry": "Try again"
   },
   "Footer": {
-    "madeIn": "Made in Montréal, Québec 🇨🇦",
-    "builtBy": "Built by <author>Sebastien Castiel</author> and <source>contributors</source>"
+    "madeIn": "Split expenses with friends, in any currency.",
+    "builtBy": "Free and <source>open source</source>."
   },
   "Expenses": {
     "title": "Expenses",
-    "description": "Here are the expenses that you created for your group.",
-    "create": "Create expense",
+    "description": "Everything the group has paid for, newest first.",
+    "create": "Add expense",
     "createFirst": "Create the first one",
     "noExpenses": "Your group doesn’t contain any expense yet.",
     "export": "Export",
@@ -48,7 +61,8 @@
       "lastYear": "Last year",
       "older": "Older"
     },
-    "snapAndSplit": "Snap and split"
+    "snapAndSplit": "Snap and split",
+    "snapAndSplitShort": "Snap a bill"
   },
   "ExpenseCard": {
     "paidBy": "Paid by <strong>{paidBy}</strong> for <paidFor></paidFor>",
@@ -109,7 +123,8 @@
     "NotFound": {
       "text": "This group does not exist.",
       "link": "Go to recently visited groups"
-    }
+    },
+    "tabsLabel": "Group sections"
   },
   "GroupForm": {
     "title": "Group information",
@@ -349,10 +364,10 @@
   },
   "Balances": {
     "title": "Balances",
-    "description": "This is the amount that each participant paid or was paid for.",
+    "description": "Green means the group owes them money. Red means they owe the group.",
     "Reimbursements": {
-      "title": "Suggested reimbursements",
-      "description": "Here are suggestions for optimized reimbursements between participants.",
+      "title": "Settle up",
+      "description": "The fewest payments that make everyone even.",
       "noImbursements": "It looks like your group doesn’t need any reimbursement 😁",
       "owes": "<strong>{from}</strong> owes <strong>{to}</strong>",
       "markAsPaid": "Mark as paid"
@@ -612,6 +627,30 @@
     "confirm": "Confirm",
     "edit": "Edit"
   },
+  "SignIn": {
+    "title": "Sign in",
+    "signIn": "Sign in",
+    "description": "Sign in to see your groups on all your devices. We'll email you a link: no password needed.",
+    "emailLabel": "Email",
+    "send": "Email me a sign-in link",
+    "privacy": "We only store your email address. Friends can still open group links without signing in.",
+    "checkEmail": "Check your email",
+    "sentTo": "We sent a sign-in link to {email}. It works once, for 15 minutes.",
+    "useAnother": "Use a different email",
+    "errors": {
+      "invalid": "That doesn't look like an email address.",
+      "tooMany": "We've sent a few links already. Use the latest one, or try again in 15 minutes.",
+      "failed": "Couldn't send the email. Try again in a moment."
+    },
+    "confirmTitle": "Sign in to Splitter",
+    "confirm": "Sign in",
+    "linkFailed": "This link has expired or was already used",
+    "linkFailedHint": "Sign-in links work once, for 15 minutes.",
+    "sendNew": "Send a new link",
+    "account": "Account",
+    "signedInAs": "Signed in as {email}",
+    "signOut": "Sign out"
+  },
   "SnapSplit": {
     "title": "Snap and split",
     "snapHint": "Snap a bill, a receipt, or anything you paid for",
@@ -677,6 +716,7 @@
     "photoAttached": "Receipt photo attached",
     "photoNotKept": "Photo storage is off, so the photo isn't attached",
     "save": "Save to {group}",
-    "saveError": "Couldn't save the expense. Try again."
+    "saveError": "Couldn't save the expense. Try again.",
+    "checkItems": "Some lines may be misread: check the items and total on the next step."
   }
 }

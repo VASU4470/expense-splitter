@@ -78,6 +78,8 @@ export type QuickEntryResult = {
   unknownNames: string[]
   /** Fields Claude or the checks below had to guess. */
   guessed: QuickEntryField[]
+  /** Who read the sentence: the free rules, or Claude. */
+  source?: 'local' | 'claude'
 }
 
 export function buildSystemPrompt(

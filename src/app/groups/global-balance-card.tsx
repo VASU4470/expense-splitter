@@ -135,7 +135,7 @@ function GlobalBalanceCard_({
                   <span
                     className={cn(
                       'font-semibold tabular-nums',
-                      amount > 0 ? 'text-green-600' : 'text-red-600',
+                      amount > 0 ? 'text-gain' : 'text-loss',
                     )}
                   >
                     {formatted}

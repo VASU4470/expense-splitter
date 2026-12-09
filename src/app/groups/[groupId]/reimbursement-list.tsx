@@ -30,7 +30,7 @@ export function ReimbursementList({
     <div className="text-sm">
       {reimbursements.map((reimbursement, index) => (
         <div
-          className="py-4 flex justify-between"
+          className="py-3.5 flex justify-between items-start gap-4 border-b last:border-b-0"
           key={index}
           data-testid="reimbursement-row"
           data-from={getParticipant(reimbursement.from)?.name ?? ''}
@@ -52,7 +52,9 @@ export function ReimbursementList({
               </Link>
             </Button>
           </div>
-          <div>{formatCurrency(currency, reimbursement.amount, locale)}</div>
+          <div className="amount text-base font-bold whitespace-nowrap">
+            {formatCurrency(currency, reimbursement.amount, locale)}
+          </div>
         </div>
       ))}
     </div>

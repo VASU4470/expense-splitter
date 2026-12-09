@@ -1,7 +1,8 @@
+import { LogoMark } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
-// lucide-react v1 dropped its brand icons, so the GitHub mark comes from Radix.
 import { TrackPage } from '@/lib/analytics/track-page'
-import { GitHubLogoIcon } from '@radix-ui/react-icons'
+import { APP_NAME } from '@/lib/brand'
+import { Camera, MessageSquareText, Scale } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 
@@ -9,34 +10,73 @@ import Link from 'next/link'
 // export const dynamic = 'force-dynamic'
 
 export default function HomePage() {
-  const t = useTranslations()
+  const t = useTranslations('Homepage')
+  const strong = (chunks: React.ReactNode) => <strong>{chunks}</strong>
   return (
-    <main>
+    <main className="mx-auto w-full max-w-screen-md px-4">
       <TrackPage path="/" />
-      <section className="py-16 md:py-24 lg:py-32">
-        <div className="container flex max-w-screen-md flex-col items-center gap-4 text-center">
-          <h1 className="!leading-none font-bold text-2xl sm:text-3xl md:text-4xl lg:text-5xl landing-header py-2">
-            {t.rich('Homepage.title', {
-              strong: (chunks) => <strong>{chunks}</strong>,
-            })}
+      <section className="grid gap-10 py-12 md:grid-cols-[1.1fr_1fr] md:items-center md:py-20">
+        <div className="flex flex-col items-start gap-5">
+          <LogoMark className="h-14 w-14" />
+          <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl">
+            {t.rich('title', { strong })}
           </h1>
-          <p className="max-w-[42rem] leading-normal text-muted-foreground sm:text-xl sm:leading-8">
-            {t.rich('Homepage.description', {
-              strong: (chunks) => <strong>{chunks}</strong>,
-            })}
+          <p className="max-w-[34rem] text-lg leading-relaxed text-muted-foreground">
+            {t.rich('description', { strong, appName: APP_NAME })}
           </p>
-          <div className="flex gap-2">
-            <Button asChild>
-              <Link href="/groups">{t('Homepage.button.groups')}</Link>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild size="lg">
+              <Link href="/groups/create">{t('button.create')}</Link>
             </Button>
-            <Button asChild variant="secondary">
-              <Link href="https://github.com/spliit-app/spliit">
-                <GitHubLogoIcon className="w-4 h-4 mr-2" />
-                {t('Homepage.button.github')}
-              </Link>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/groups">{t('button.groups')}</Link>
             </Button>
           </div>
         </div>
+
+        {/* A sample group, so the first screen shows what the app gives you. */}
+        <div
+          aria-hidden="true"
+          className="rounded-[var(--radius)] border border-b-4 border-b-primary bg-card p-5 md:rotate-[1.5deg]"
+        >
+          <div className="flex items-baseline justify-between">
+            <span className="font-display text-xl font-bold">
+              {t('example.group')}
+            </span>
+            <span className="text-sm text-muted-foreground">
+              {t('example.people')}
+            </span>
+          </div>
+          <div className="mt-6 text-sm text-muted-foreground">
+            {t('example.spent')}
+          </div>
+          <div className="amount text-4xl font-bold">₹58,154</div>
+          <div className="mt-5 flex items-center justify-between rounded-xl bg-gain-soft px-4 py-3">
+            <span className="text-sm font-medium">
+              {t('example.youGetBack')}
+            </span>
+            <span className="amount text-lg font-bold text-gain">₹4,680</span>
+          </div>
+          <div className="mt-2 flex items-center justify-between rounded-xl bg-muted px-4 py-3">
+            <span className="text-sm">{t('example.settle')}</span>
+            <span className="amount font-semibold">₹13,058</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="grid gap-6 border-t py-10 sm:grid-cols-3">
+        {[
+          { Icon: MessageSquareText, text: t('points.type') },
+          { Icon: Camera, text: t('points.snap') },
+          { Icon: Scale, text: t('points.settle') },
+        ].map(({ Icon, text }) => (
+          <div key={text} className="flex gap-3 sm:flex-col">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent">
+              <Icon className="h-5 w-5" />
+            </span>
+            <p className="text-sm leading-relaxed">{text}</p>
+          </div>
+        ))}
       </section>
     </main>
   )

@@ -88,6 +88,8 @@ RUN apk add --no-cache openssl
 COPY --from=base /usr/app/.next/standalone ./
 COPY --from=base /usr/app/.next/static ./.next/static
 COPY ./public ./public
+# The in-browser OCR engine, copied into public/ocr by `npm run build`.
+COPY --from=base /usr/app/public/ocr ./public/ocr
 
 # prisma.config.ts carries the connection URLs that used to live in
 # schema.prisma; `prisma migrate deploy` reads it at container start.

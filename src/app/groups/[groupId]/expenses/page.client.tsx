@@ -31,35 +31,38 @@ export default function GroupExpensesPageClient({
   return (
     <>
       <TrackPage path={`/groups/${groupId}/expenses`} />
-      <Card className="mb-4 rounded-none -mx-4 border-x-0 sm:border-x sm:rounded-lg sm:mx-0">
-        <div className="flex flex-1">
-          <CardHeader className="flex-1 p-4 sm:p-6">
-            <CardTitle>{t('title')}</CardTitle>
-            <CardDescription>{t('description')}</CardDescription>
-          </CardHeader>
-          <CardHeader className="p-4 sm:p-6 flex flex-row space-y-0 gap-2">
-            <ExportButton groupId={groupId} />
-            {enableReceiptExtract && <CreateFromReceiptButton />}
+      <Card className="mb-4 rounded-none -mx-4 border-x-0 sm:border-x sm:rounded-[var(--radius)] sm:mx-0">
+        <CardHeader className="p-4 sm:p-6 gap-4 space-y-0">
+          <div>
+            <CardTitle className="text-2xl">{t('title')}</CardTitle>
+            <CardDescription className="mt-1">
+              {t('description')}
+            </CardDescription>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button asChild className="flex-1 sm:flex-none">
+              <Link href={`/groups/${groupId}/expenses/create`}>
+                <Plus className="w-4 h-4 mr-1.5" />
+                {t('create')}
+              </Link>
+            </Button>
             {enableSnapSplit && (
-              <Button asChild size="icon" variant="secondary">
+              <Button asChild variant="secondary" className="px-3 sm:px-4">
                 <Link
                   href={`/groups/${groupId}/expenses/snap`}
-                  title={t('snapAndSplit')}
+                  aria-label={t('snapAndSplitShort')}
                 >
-                  <Camera className="w-4 h-4" />
+                  <Camera className="w-4 h-4 sm:mr-1.5" />
+                  <span className="hidden sm:inline">
+                    {t('snapAndSplitShort')}
+                  </span>
                 </Link>
               </Button>
             )}
-            <Button asChild size="icon">
-              <Link
-                href={`/groups/${groupId}/expenses/create`}
-                title={t('create')}
-              >
-                <Plus className="w-4 h-4" />
-              </Link>
-            </Button>
-          </CardHeader>
-        </div>
+            {enableReceiptExtract && <CreateFromReceiptButton />}
+            <ExportButton groupId={groupId} />
+          </div>
+        </CardHeader>
 
         <CardContent className="p-0 pt-2 pb-4 sm:pb-6 flex flex-col gap-4 relative">
           <ExpenseList />
