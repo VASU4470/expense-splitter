@@ -1,12 +1,11 @@
-import { APP_NAME, BRAND_INK } from '@/lib/brand'
+import { APP_DESCRIPTION, APP_NAME, BRAND_INK } from '@/lib/brand'
 import { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: APP_NAME,
     short_name: APP_NAME,
-    description:
-      'A minimalist web application to share expenses with friends and family. No ads, no account, no problem.',
+    description: APP_DESCRIPTION,
     start_url: '/groups',
     id: '/groups',
     display: 'standalone',
