@@ -1,3 +1,4 @@
+import { forgetAccountGroup } from '@/app/account-actions'
 import {
   archiveGroup,
   deleteRecentGroup,
@@ -97,6 +98,7 @@ export function RecentGroupListCard({
                       onClick={(event) => {
                         event.stopPropagation()
                         deleteRecentGroup(group)
+                        forgetAccountGroup(group.id).catch(() => {})
                         refreshGroupsFromStorage()
 
                         toast.toast({

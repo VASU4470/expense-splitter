@@ -612,6 +612,30 @@
     "confirm": "Confirm",
     "edit": "Edit"
   },
+  "SignIn": {
+    "title": "Sign in",
+    "signIn": "Sign in",
+    "description": "Sign in to see your groups on all your devices. We'll email you a link: no password needed.",
+    "emailLabel": "Email",
+    "send": "Email me a sign-in link",
+    "privacy": "We only store your email address. Friends can still open group links without signing in.",
+    "checkEmail": "Check your email",
+    "sentTo": "We sent a sign-in link to {email}. It works once, for 15 minutes.",
+    "useAnother": "Use a different email",
+    "errors": {
+      "invalid": "That doesn't look like an email address.",
+      "tooMany": "We've sent a few links already. Use the latest one, or try again in 15 minutes.",
+      "failed": "Couldn't send the email. Try again in a moment."
+    },
+    "confirmTitle": "Sign in to Splitter",
+    "confirm": "Sign in",
+    "linkFailed": "This link has expired or was already used",
+    "linkFailedHint": "Sign-in links work once, for 15 minutes.",
+    "sendNew": "Send a new link",
+    "account": "Account",
+    "signedInAs": "Signed in as {email}",
+    "signOut": "Sign out"
+  },
   "SnapSplit": {
     "title": "Snap and split",
     "snapHint": "Snap a bill, a receipt, or anything you paid for",

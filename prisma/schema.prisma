@@ -22,6 +22,7 @@ model Group {
   participants Participant[]
   expenses     Expense[]
   activities   Activity[]
+  members      UserGroup[]
   createdAt    DateTime      @default(now())
   deleteAt     DateTime?
 }
@@ -140,4 +141,46 @@ enum ActivityType {
   DELETE_EXPENSE
   SCHEDULE_GROUP_DELETION
   RESTORE_GROUP
+}
+
+// Optional email-link sign-in (VAS-13). Only the email address is stored.
+model User {
+  id        String      @id
+  email     String      @unique
+  createdAt DateTime    @default(now())
+  groups    UserGroup[]
+  sessions  Session[]
+}
+
+// The groups a signed-in user has opened, so they follow them across devices.
+model UserGroup {
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   String
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId  String
+  joinedAt DateTime @default(now())
+
+  @@id([userId, groupId])
+  @@index([groupId])
+}
+
+// A one-time sign-in link. Only a hash of its token is stored.
+model LoginToken {
+  tokenHash String   @id
+  email     String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([email, createdAt])
+}
+
+// A signed-in browser. Only a hash of its cookie is stored.
+model Session {
+  tokenHash String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
 }
