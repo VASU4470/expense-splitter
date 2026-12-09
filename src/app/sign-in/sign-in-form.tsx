@@ -36,7 +36,7 @@ export function SignInForm() {
     return (
       <Card>
         <CardContent className="flex flex-col items-center gap-3 p-8 text-center">
-          <MailCheck className="w-10 h-10 text-primary" />
+          <MailCheck className="w-10 h-10 text-foreground" />
           <h1 className="text-xl font-semibold">{t('checkEmail')}</h1>
           <p className="text-muted-foreground">
             {t('sentTo', { email: email.trim() })}

@@ -875,7 +875,7 @@ function Chip({
         'rounded-full border font-semibold',
         small ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm',
         on
-          ? 'border-primary bg-primary/10 text-primary'
+          ? 'border-primary bg-accent text-foreground'
           : 'border-input bg-background text-muted-foreground',
       )}
     >

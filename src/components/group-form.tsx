@@ -396,9 +396,9 @@ export function GroupForm({
         </div>
 
         {enableGroupDeletion && group && !group.deleteAt && (
-          <Card className="mt-8 border-red-700">
+          <Card className="mt-8 border-destructive">
             <CardHeader>
-              <CardTitle className="text-red-700">
+              <CardTitle className="text-destructive">
                 {t('Delete.title')}
               </CardTitle>
               <CardDescription>{t('Delete.description')}</CardDescription>

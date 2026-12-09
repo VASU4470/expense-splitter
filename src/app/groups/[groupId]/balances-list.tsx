@@ -17,7 +17,7 @@ export function BalancesList({ balances, participants, currency }: Props) {
   )
 
   return (
-    <div className="text-sm">
+    <div className="text-sm flex flex-col gap-1.5">
       {participants.map((participant) => {
         const balance = balances[participant.id]?.total ?? 0
         const isLeft = balance >= 0
@@ -28,20 +28,28 @@ export function BalancesList({ balances, participants, currency }: Props) {
             data-participant={participant.name}
             className={cn('flex', isLeft || 'flex-row-reverse')}
           >
-            <div className={cn('w-1/2 p-2', isLeft && 'text-right')}>
+            <div
+              className={cn('w-1/2 p-2 font-medium', isLeft && 'text-right')}
+            >
               {participant.name}
             </div>
             <div className={cn('w-1/2 relative', isLeft || 'text-right')}>
-              <div className="absolute inset-0 p-2 z-20">
+              <div
+                className={cn(
+                  'amount absolute inset-0 p-2 z-20 font-semibold',
+                  balance > 0 && 'text-gain',
+                  balance < 0 && 'text-loss',
+                )}
+              >
                 {formatCurrency(currency, balance, locale)}
               </div>
               {balance !== 0 && (
                 <div
                   className={cn(
-                    'absolute top-1 h-7 z-10',
+                    'absolute top-0.5 bottom-0.5 z-10',
                     isLeft
-                      ? 'bg-green-200 dark:bg-green-800 left-0 rounded-r-lg border border-green-300 dark:border-green-700'
-                      : 'bg-red-200 dark:bg-red-800 right-0 rounded-l-lg border  border-red-300 dark:border-red-700',
+                      ? 'bg-gain-soft left-0 rounded-r-full'
+                      : 'bg-loss-soft right-0 rounded-l-full',
                   )}
                   style={{
                     width: (Math.abs(balance) / maxBalance) * 100 + '%',

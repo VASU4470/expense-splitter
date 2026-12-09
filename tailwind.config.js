@@ -17,6 +17,14 @@ module.exports = {
     },
     extend: {
       colors: {
+        gain: {
+          DEFAULT: 'hsl(var(--gain))',
+          soft: 'hsl(var(--gain-soft))',
+        },
+        loss: {
+          DEFAULT: 'hsl(var(--loss))',
+          soft: 'hsl(var(--loss-soft))',
+        },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

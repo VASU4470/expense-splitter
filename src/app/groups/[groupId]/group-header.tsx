@@ -10,21 +10,20 @@ export const GroupHeader = () => {
   const { isLoading, groupId, group } = useCurrentGroup()
 
   return (
-    <div className="flex flex-col justify-between gap-3">
-      <h1 className="font-bold text-2xl">
-        <Link href={`/groups/${groupId}`}>
-          {isLoading ? (
-            <Skeleton className="mt-1.5 mb-1.5 h-5 w-32" />
-          ) : (
-            <div className="flex">{group.name}</div>
-          )}
-        </Link>
-      </h1>
-
-      <div className="flex gap-2 justify-between">
-        <GroupTabs groupId={groupId} />
+    <div className="flex flex-col justify-between gap-4">
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="font-extrabold text-3xl leading-tight">
+          <Link href={`/groups/${groupId}`}>
+            {isLoading ? (
+              <Skeleton className="mt-1.5 mb-1.5 h-5 w-32" />
+            ) : (
+              <div className="flex">{group.name}</div>
+            )}
+          </Link>
+        </h1>
         {group && <ShareButton group={group} />}
       </div>
+      <GroupTabs groupId={groupId} />
     </div>
   )
 }

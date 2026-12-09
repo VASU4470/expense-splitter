@@ -33,7 +33,7 @@ export function AccountMenu() {
 
   if (!account.email) {
     return (
-      <Button variant="ghost" size="sm" asChild className="-my-3 text-primary">
+      <Button variant="ghost" size="sm" asChild className="-my-3">
         <Link href="/sign-in">{t('signIn')}</Link>
       </Button>
     )
@@ -45,7 +45,7 @@ export function AccountMenu() {
         <Button
           variant="ghost"
           size="icon"
-          className="-my-3 text-primary"
+          className="-my-3"
           aria-label={t('account')}
         >
           <UserRound className="w-4 h-4" />
