@@ -4,6 +4,7 @@ import {
   RecurrenceRule,
   RecurringExpenseLink,
 } from '@/generated/prisma/client'
+import type { Owned } from '@/lib/ownership'
 import { prisma } from '@/lib/prisma'
 import { randomId } from '@/lib/random'
 import { nextRecurringDate, usesAnchorDay } from '@/lib/recurrence'
@@ -41,6 +42,8 @@ export async function createExpense(
   // one the saved expense gets (the id seeds who takes the leftover minor
   // unit, see `getExpenseShares`).
   expenseId: string = randomId(),
+  // Who is adding it: only they may change it later (see lib/ownership.ts).
+  owner?: Owned,
 ): Promise<Expense> {
   const group = await getGroup(groupId)
   if (!group) throw new Error(`Invalid group ID: ${groupId}`)
@@ -108,6 +111,9 @@ export async function createExpense(
         },
       },
       notes: expenseFormValues.notes,
+      createdByUserId: owner?.createdByUserId ?? null,
+      createdByDevice: owner?.createdByDevice ?? null,
+      createdByParticipantId: participantId ?? null,
     },
   })
 }
@@ -433,7 +439,13 @@ export async function getGroupExpenses(
       splitMode: true,
       recurrenceRule: true,
       title: true,
-      _count: { select: { documents: true } },
+      createdByParticipantId: true,
+      _count: {
+        select: {
+          documents: true,
+          comments: { where: { resolvedAt: null } },
+        },
+      },
     },
     where: {
       groupId,

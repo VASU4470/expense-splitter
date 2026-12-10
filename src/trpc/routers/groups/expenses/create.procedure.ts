@@ -1,5 +1,7 @@
 import { createExpense } from '@/lib/api'
+import { ownerFields } from '@/lib/ownership'
 import { expenseFormSchema } from '@/lib/schemas'
+import { getViewer } from '@/lib/viewer'
 import { baseProcedure } from '@/trpc/init'
 import { z } from 'zod'
 
@@ -27,6 +29,7 @@ export const createGroupExpenseProcedure = baseProcedure
         groupId,
         participantId,
         expenseId,
+        ownerFields(await getViewer()),
       )
       return { expenseId: expense.id }
     },

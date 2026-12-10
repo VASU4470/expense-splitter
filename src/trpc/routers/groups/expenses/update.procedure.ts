@@ -1,7 +1,9 @@
 import { updateExpense } from '@/lib/api'
 import { expenseFormSchema } from '@/lib/schemas'
+import { getViewer } from '@/lib/viewer'
 import { baseProcedure } from '@/trpc/init'
 import { z } from 'zod'
+import { assertCanManageExpense } from './guard'
 
 export const updateGroupExpenseProcedure = baseProcedure
   .input(
@@ -16,6 +18,7 @@ export const updateGroupExpenseProcedure = baseProcedure
     async ({
       input: { expenseId, groupId, expenseFormValues, participantId },
     }) => {
+      await assertCanManageExpense(groupId, expenseId, await getViewer())
       const expense = await updateExpense(
         groupId,
         expenseId,

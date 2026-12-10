@@ -36,34 +36,36 @@
   }
 
   .dark {
-    --background: 228 44% 9%;
-    --foreground: 228 40% 95%;
-    --card: 227 38% 14%;
-    --card-foreground: 228 40% 95%;
-    --popover: 227 38% 14%;
-    --popover-foreground: 228 40% 95%;
-    --primary: 41 91% 55%;
-    --primary-foreground: 226 39% 12%;
-    --secondary: 227 30% 20%;
-    --secondary-foreground: 228 40% 95%;
-    --muted: 227 30% 18%;
-    --muted-foreground: 228 18% 70%;
-    --accent: 227 30% 21%;
-    --accent-foreground: 228 40% 95%;
-    --destructive: 350 75% 58%;
+    /* Soft charcoal rather than deep navy: easier on the eyes at night,
+       with cards that stand clear of the page and brighter secondary text. */
+    --background: 224 16% 9%;
+    --foreground: 40 23% 95%;
+    --card: 224 14% 13%;
+    --card-foreground: 40 23% 95%;
+    --popover: 224 14% 15%;
+    --popover-foreground: 40 23% 95%;
+    --primary: 41 92% 58%;
+    --primary-foreground: 226 30% 10%;
+    --secondary: 224 12% 19%;
+    --secondary-foreground: 40 23% 95%;
+    --muted: 224 12% 17%;
+    --muted-foreground: 222 10% 72%;
+    --accent: 224 12% 20%;
+    --accent-foreground: 40 23% 95%;
+    --destructive: 352 78% 62%;
     --destructive-foreground: 0 0% 100%;
-    --border: 227 28% 22%;
-    --input: 227 28% 26%;
-    --ring: 41 91% 55%;
-    --gain: 155 55% 55%;
-    --gain-soft: 158 45% 18%;
-    --loss: 350 85% 70%;
-    --loss-soft: 350 40% 20%;
-    --chart-1: 41 91% 55%;
-    --chart-2: 228 40% 70%;
-    --chart-3: 155 55% 50%;
-    --chart-4: 350 85% 68%;
-    --chart-5: 200 70% 60%;
+    --border: 224 10% 22%;
+    --input: 224 10% 27%;
+    --ring: 41 92% 58%;
+    --gain: 152 50% 58%;
+    --gain-soft: 155 35% 17%;
+    --loss: 352 85% 72%;
+    --loss-soft: 352 35% 19%;
+    --chart-1: 41 92% 58%;
+    --chart-2: 222 35% 72%;
+    --chart-3: 152 50% 52%;
+    --chart-4: 352 85% 70%;
+    --chart-5: 200 70% 62%;
   }
 }
 

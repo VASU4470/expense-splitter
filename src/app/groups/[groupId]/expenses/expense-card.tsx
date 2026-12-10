@@ -8,7 +8,7 @@ import { Locale } from '@/i18n/request'
 import { getGroupExpenses } from '@/lib/api'
 import { Currency, getCurrency } from '@/lib/currency'
 import { cn, formatCurrency, formatDateOnly } from '@/lib/utils'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, MessageSquare } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -61,6 +61,7 @@ export function ExpenseCard({
 }: Props) {
   const router = useRouter()
   const locale = useLocale() as Locale
+  const t = useTranslations('ExpenseCard')
 
   const originalAmount =
     expense.originalAmount != null &&
@@ -125,6 +126,19 @@ export function ExpenseCard({
         <div className="text-xs text-muted-foreground">
           <DocumentsCount count={expense._count.documents} />
         </div>
+        {expense._count.comments > 0 && (
+          <div
+            className="flex items-center gap-1 text-xs font-medium text-primary-foreground bg-primary rounded-full px-2 py-0.5"
+            data-testid="expense-open-comments"
+            title={t('openComments', { count: expense._count.comments })}
+          >
+            <MessageSquare className="w-3 h-3" />
+            <span className="sr-only">
+              {t('openComments', { count: expense._count.comments })}
+            </span>
+            <span aria-hidden>{expense._count.comments}</span>
+          </div>
+        )}
         <div className="text-xs text-muted-foreground">
           {formatDateOnly(expense.expenseDate, locale, { dateStyle: 'medium' })}
         </div>

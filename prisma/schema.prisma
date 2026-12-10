@@ -63,6 +63,15 @@ model Expense {
   createdAt        DateTime          @default(now())
   documents        ExpenseDocument[]
   notes            String?
+  comments         ExpenseComment[]
+
+  // Who added it: only they can edit or delete it (others leave a comment).
+  // A signed-in user's id, and a hash of the browser's `device` cookie.
+  // Both null on expenses added before this rule, which anyone can change.
+  createdByUserId        String?
+  createdByDevice        String?
+  // The group member they said they were, to show "Added by Ravi".
+  createdByParticipantId String?
 
   recurrenceRule         RecurrenceRule?       @default(NONE)
   recurringExpenseLink   RecurringExpenseLink?
@@ -76,6 +85,33 @@ model ExpenseDocument {
   height    Int
   Expense   Expense? @relation(fields: [expenseId], references: [id])
   expenseId String?
+}
+
+// A comment on an expense or settlement: how members who did not add it ask
+// for a correction, flag a duplicate or ask for it to be removed.
+model ExpenseComment {
+  id              String             @id
+  expense         Expense            @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  expenseId       String
+  groupId         String
+  kind            ExpenseCommentKind @default(NOTE)
+  text            String             @db.Text
+  participantId   String?
+  createdByUserId String?
+  createdByDevice String?
+  createdAt       DateTime           @default(now())
+  // Set by the person who added the expense once they have dealt with it.
+  resolvedAt      DateTime?
+
+  @@index([expenseId, createdAt])
+}
+
+enum ExpenseCommentKind {
+  NOTE
+  CORRECTION
+  DUPLICATE
+  REMOVE
+  NOT_RECEIVED
 }
 
 enum SplitMode {

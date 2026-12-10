@@ -1,6 +1,8 @@
 import { deleteExpense } from '@/lib/api'
+import { getViewer } from '@/lib/viewer'
 import { baseProcedure } from '@/trpc/init'
 import { z } from 'zod'
+import { assertCanManageExpense } from './guard'
 
 export const deleteGroupExpenseProcedure = baseProcedure
   .input(
@@ -11,6 +13,7 @@ export const deleteGroupExpenseProcedure = baseProcedure
     }),
   )
   .mutation(async ({ input: { expenseId, groupId, participantId } }) => {
+    await assertCanManageExpense(groupId, expenseId, await getViewer())
     await deleteExpense(groupId, expenseId, participantId)
     return {}
   })

@@ -200,7 +200,12 @@ export async function addExpense(
 export async function openTab(page: Page, tab: GroupTab): Promise<void> {
   const path = new RegExp(`/groups/[^/]+/${TAB_PATHS[tab]}(\\?|$)`)
   await clickUntil(
-    () => page.getByRole('tab', { name: tab, exact: true }).click(),
+    // The group sections are links since the redesign, not tabs.
+    () =>
+      page
+        .getByRole('navigation', { name: 'Group sections' })
+        .getByRole('link', { name: tab, exact: true })
+        .click(),
     () => page.waitForURL(path, { timeout: 5_000 }),
   )
 }

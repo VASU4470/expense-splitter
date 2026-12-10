@@ -69,7 +69,8 @@
     "everyone": "everyone",
     "receivedBy": "Received by <strong>{paidBy}</strong> for <paidFor></paidFor>",
     "yourBalance": "Your balance:",
-    "notInvolved": "You are not involved"
+    "notInvolved": "You are not involved",
+    "openComments": "{count, plural, one {# open comment} other {# open comments}}"
   },
   "Groups": {
     "myGroups": "My groups",
@@ -324,7 +325,8 @@
     "save": "Save",
     "saving": "Saving…",
     "cancel": "Cancel",
-    "reimbursement": "Reimbursement"
+    "reimbursement": "Reimbursement",
+    "back": "Back"
   },
   "ExpenseDocumentsInput": {
     "TooBigToast": {
@@ -718,5 +720,43 @@
     "save": "Save to {group}",
     "saveError": "Couldn't save the expense. Try again.",
     "checkItems": "Some lines may be misread: check the items and total on the next step."
+  },
+  "ExpenseOwner": {
+    "someone": "someone",
+    "you": "You added this expense, so only you can edit or delete it. Others can leave a comment below.",
+    "youSettlement": "You recorded this settlement, so only you can edit or delete it. Others can leave a comment below.",
+    "others": "Added by {name}. Only they can edit or delete it. Spot a mistake or a duplicate? Leave a comment below.",
+    "othersSettlement": "Recorded by {name}. Only they can edit or delete this settlement. Something wrong? Leave a comment below."
+  },
+  "ExpenseComments": {
+    "title": "Comments",
+    "description": "Ask for a correction, flag a duplicate, or add a note.",
+    "descriptionSettlement": "Say if the money didn't arrive, the amount is wrong, or it was recorded twice.",
+    "someone": "Someone",
+    "kindLabel": "What is this about?",
+    "kinds": {
+      "NOTE": "Note",
+      "CORRECTION": "Needs a correction",
+      "DUPLICATE": "Duplicate entry",
+      "REMOVE": "Please remove",
+      "NOT_RECEIVED": "Not received"
+    },
+    "placeholder": "Write a comment",
+    "placeholderCorrection": "What should it be? For example: the amount was 1,240, not 1,420",
+    "post": "Post comment",
+    "posting": "Posting…",
+    "markDone": "Mark done",
+    "reopen": "Reopen",
+    "done": "Done",
+    "delete": "Delete",
+    "failed": "That didn't work"
+  },
+  "Theme": {
+    "label": "Theme",
+    "sun": "Auto",
+    "sunDescription": "Light by day, dark after sunset",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Match my phone"
   }
 }
