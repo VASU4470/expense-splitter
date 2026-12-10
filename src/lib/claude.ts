@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import type { BetaContentBlockParam } from '@anthropic-ai/sdk/resources/beta/messages/messages'
 import type { z } from 'zod'
 import { env } from './env'
+import { isLocalLlmConfigured, tryLocalLlmForJson } from './local-llm'
 
 export const DEFAULT_CLAUDE_MODEL = 'claude-opus-5-5'
 
@@ -67,13 +68,18 @@ export function isClaudeConfigured() {
 }
 
 /**
- * Like askClaudeForJson, but never throws: with no API key, no credit, or any
- * other API error it returns null, so callers fall back to the free local
- * reading or the form.
+ * Ask a model for JSON, never throwing. Your own open model comes first when
+ * LOCAL_LLM_URL is set (see lib/local-llm.ts); Claude only when an API key is
+ * set. With neither, or on any error, it returns null, so callers fall back
+ * to the free reading or the form.
  */
 export async function tryClaudeForJson<T>(
   args: Parameters<typeof askClaudeForJson<T>>[0],
 ): Promise<T | null> {
+  if (isLocalLlmConfigured()) {
+    const local = await tryLocalLlmForJson(args)
+    if (local !== null) return local
+  }
   if (!isClaudeConfigured()) return null
   try {
     return await askClaudeForJson(args)
