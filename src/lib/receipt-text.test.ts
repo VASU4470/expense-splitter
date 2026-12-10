@@ -47,13 +47,72 @@ TOTAL              ₹1,380`)
     expect(r.confident).toBe(true)
   })
 
-  it('is not confident when a line was misread', () => {
-    // OCR read 480 as 430: the items no longer make the total.
+  it('fixes a digit OCR commonly misreads when that makes the total', () => {
+    // OCR read 480 as 430: only 3 → 8 makes the items add up.
     const r = parseReceiptText(`Cafe
 Pizza 430
 Coke 60
 Total 540`)
+    expect(r.items).toEqual([
+      { name: 'Pizza', price: 480 },
+      { name: 'Coke', price: 60 },
+    ])
+    expect(r.confident).toBe(true)
+  })
+
+  it('is not confident when a misread line cannot be put right', () => {
+    const r = parseReceiptText(`Cafe
+Pizza 437
+Coke 60
+Total 540`)
     expect(r.items).toHaveLength(2)
+    expect(r.confident).toBe(false)
+  })
+
+  it('reads quantity and rate columns, and uses them to fix the amount', () => {
+    // A real phone photo, read on the device: zeros became sixes.
+    const r = parseReceiptText(`SARAVANA BHAVAN
+GSTIN 33AABCS1234F125
+Bill No: 4521 Date: 08/12/2026
+Item               Qty    Rate Amount
+Masala Dosa          2 120.60 240.00
+Ghee Roast           1 160.00 160.00
+Filter Coffee        3   45.06 135.00
+Mini Tiffin          1 210.00 216.00
+Sub Total                        745.00
+COST 2.5%                        18.63
+SGST 2.5%                         18.63
+Grand Total                    t 782.26
+Paid via UP]                    782.26`)
+    expect(r.items).toEqual([
+      { name: 'Masala Dosa', price: 240 },
+      { name: 'Ghee Roast', price: 160 },
+      { name: 'Filter Coffee', price: 135 },
+      { name: 'Mini Tiffin', price: 210 },
+    ])
+    expect(r.extras.map((e) => e.price)).toEqual([18.63, 18.63])
+    expect(r.total).toBe(782.26)
+    expect(r.confident).toBe(true)
+  })
+
+  it('drops a stray third decimal', () => {
+    const r = parseReceiptText(`Bar
+Beer pint x2      600.060
+Total 600`)
+    // Not 600060: the stray digit is dropped, and paise are within rounding.
+    expect(r.items).toEqual([{ name: 'Beer pint x2', price: 600.06 }])
+    expect(r.confident).toBe(true)
+  })
+
+  it('does not trust items that are off by more than rounding', () => {
+    // 751.60 against a subtotal of 745 used to pass as "within 1%".
+    const r = parseReceiptText(`Cafe
+Dosa 240.00
+Roast 166.60
+Coffee 135.00
+Tiffin 210.00
+Sub Total 745.00
+Total 745.00`)
     expect(r.confident).toBe(false)
   })
 

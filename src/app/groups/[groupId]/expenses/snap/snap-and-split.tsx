@@ -150,7 +150,8 @@ function SnapAndSplitFlow({
       // Free first: read the photo on this device. Only when the numbers
       // don't add up, ask Claude; if Claude isn't available either, keep
       // what the device read for the user to check.
-      const local = await readReceiptOnDevice(shrunk.dataUrl)
+      // The full photo, not the shrunk copy: small text needs the pixels.
+      const local = await readReceiptOnDevice(file)
       let result: BillPhotoResult | null = local?.confident ? local : null
       if (!result) {
         const fromClaude = await readBillPhoto({ photo: shrunk.dataUrl }).catch(

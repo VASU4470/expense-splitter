@@ -142,6 +142,20 @@ const envSchema = z
       interpretBlankEnvVarAsUndefined,
       z.string().trim().optional(),
     ),
+    // A small open model you run yourself, used for the AI features before
+    // (or instead of) Claude: any OpenAI-compatible server, such as Ollama
+    // (http://localhost:11434/v1) or llama.cpp's llama-server.
+    LOCAL_LLM_URL: z.preprocess(
+      interpretBlankEnvVarAsUndefined,
+      z.string().trim().url().optional(),
+    ),
+    // Its model name, for example qwen2.5vl:3b. Needs vision for bill photos.
+    LOCAL_LLM_MODEL: z.preprocess(
+      interpretBlankEnvVarAsUndefined,
+      z.string().trim().optional(),
+    ),
+    // Optional bearer token, for a server that asks for one.
+    LOCAL_LLM_API_KEY: z.string().trim().optional(),
     // Analytics is disabled unless a provider is selected. Several can be
     // listed, comma-separated, to report to all of them at once. These are read
     // on the server and passed to the client as props, so they are deliberately

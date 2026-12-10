@@ -165,7 +165,7 @@ export default async function RootLayout({
           <Analytics config={analyticsConfig}>
             <ThemeProvider
               attribute="class"
-              defaultTheme="system"
+              defaultTheme="light"
               enableSystem
               disableTransitionOnChange
             >

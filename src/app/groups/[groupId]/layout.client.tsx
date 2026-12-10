@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { PropsWithChildren, useEffect } from 'react'
 import { CurrentGroupProvider } from './current-group-context'
 import { GroupHeader } from './group-header'
+import { LinkMeToGroup } from './link-me'
 import { SaveGroupLocally } from './save-recent-group'
 
 export function GroupLayoutClient({
@@ -46,6 +47,7 @@ export function GroupLayoutClient({
       <DeleteGroupNotice />
       {children}
       <SaveGroupLocally />
+      <LinkMeToGroup groupId={groupId} />
     </CurrentGroupProvider>
   )
 }
