@@ -111,6 +111,9 @@ export async function createExpense(
         },
       },
       notes: expenseFormValues.notes,
+      paymentProof: expenseFormValues.isReimbursement
+        ? (expenseFormValues.paymentProof ?? null)
+        : null,
       createdByUserId: owner?.createdByUserId ?? null,
       createdByDevice: owner?.createdByDevice ?? null,
       createdByParticipantId: participantId ?? null,
@@ -356,6 +359,9 @@ export async function updateExpense(
           })),
       },
       notes: expenseFormValues.notes,
+      paymentProof: expenseFormValues.isReimbursement
+        ? (expenseFormValues.paymentProof ?? null)
+        : null,
     },
   })
 }

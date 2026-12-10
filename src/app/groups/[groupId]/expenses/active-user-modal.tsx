@@ -1,5 +1,6 @@
 'use client'
 
+import { linkGroupParticipant } from '@/app/account-actions'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -112,6 +113,11 @@ function ActiveUserForm({
 
         event.preventDefault()
         localStorage.setItem(`${group.id}-activeUser`, selected)
+        // Signed in: the group now sees this person's profile.
+        linkGroupParticipant(
+          group.id,
+          selected === 'None' || selected === 'none' ? null : selected,
+        ).catch(() => {})
         close()
       }}
     >

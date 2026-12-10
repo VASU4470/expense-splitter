@@ -50,6 +50,9 @@ const inputCoercedToNumber = z.union([
   }),
 ])
 
+/** Longest accepted payment screenshot, as a data URL (about 450 KB). */
+export const PAYMENT_PROOF_MAX = 600_000
+
 export const expenseFormSchema = z
   .object({
     expenseDate: z.coerce.date(),
@@ -149,6 +152,13 @@ export const expenseFormSchema = z
       .max(100)
       .default([]),
     notes: z.string().max(EXPENSE_NOTES_MAX, 'max5000').optional(),
+    // A settlement's payment screenshot, shrunk in the browser.
+    paymentProof: z
+      .string()
+      .max(PAYMENT_PROOF_MAX)
+      .regex(/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/)
+      .nullable()
+      .optional(),
     recurrenceRule: z.enum(RecurrenceRule).default('NONE'),
   })
   .superRefine((expense, ctx) => {

@@ -18,6 +18,7 @@ import { useEffect, useState } from 'react'
 /** "Sign in", or the signed-in email with "Sign out". Hidden when off. */
 export function AccountMenu() {
   const t = useTranslations('SignIn')
+  const tp = useTranslations('Profile')
   const [account, setAccount] = useState<{
     enabled: boolean
     email: string | null
@@ -56,6 +57,9 @@ export function AccountMenu() {
           {t('signedInAs', { email: account.email })}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/profile">{tp('menu')}</Link>
+        </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={async () => {
             await signOut()

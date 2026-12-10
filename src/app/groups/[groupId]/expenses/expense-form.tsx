@@ -75,6 +75,7 @@ import { match } from 'ts-pattern'
 import { DeletePopup } from '../../../../components/delete-popup'
 import { extractCategoryFromTitle } from '../../../../components/expense-form-actions'
 import { Textarea } from '../../../../components/ui/textarea'
+import { PaymentProofField } from './payment-proof-field'
 import { QuickEntry } from './quick-entry'
 
 /**
@@ -252,6 +253,7 @@ export function ExpenseForm({
           isReimbursement: expense.isReimbursement,
           documents: expense.documents,
           notes: expense.notes ?? '',
+          paymentProof: expense.paymentProof ?? null,
           recurrenceRule: expense.recurrenceRule ?? undefined,
         }
       : isRepayment
@@ -1534,6 +1536,20 @@ export function ExpenseForm({
               </Collapsible>
             </CardContent>
           </Card>
+
+          {form.watch('isReimbursement') && (
+            <FormField
+              control={form.control}
+              name="paymentProof"
+              render={({ field }) => (
+                <PaymentProofField
+                  value={field.value}
+                  onChange={field.onChange}
+                  readOnly={readOnly}
+                />
+              )}
+            />
+          )}
 
           {runtimeFeatureFlags.enableExpenseDocuments && (
             <Card className="mt-4">

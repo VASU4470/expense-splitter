@@ -64,6 +64,9 @@ model Expense {
   documents        ExpenseDocument[]
   notes            String?
   comments         ExpenseComment[]
+  // A settlement's payment screenshot: a small JPEG data URL, so it works
+  // without file storage.
+  paymentProof     String?           @db.Text
 
   // Who added it: only they can edit or delete it (others leave a comment).
   // A signed-in user's id, and a hash of the browser's `device` cookie.
@@ -183,6 +186,11 @@ enum ActivityType {
 model User {
   id        String      @id
   email     String      @unique
+  // Profile, shown to members of the groups they are in.
+  name      String?
+  upiId     String?
+  // A small square JPEG data URL.
+  photo     String?     @db.Text
   createdAt DateTime    @default(now())
   groups    UserGroup[]
   sessions  Session[]
@@ -190,11 +198,13 @@ model User {
 
 // The groups a signed-in user has opened, so they follow them across devices.
 model UserGroup {
-  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId   String
-  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  groupId  String
-  joinedAt DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        String
+  group         Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId       String
+  joinedAt      DateTime @default(now())
+  // Which member of the group this person is, so others see their profile.
+  participantId String?
 
   @@id([userId, groupId])
   @@index([groupId])

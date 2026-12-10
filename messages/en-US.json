@@ -372,7 +372,10 @@
       "description": "The fewest payments that make everyone even.",
       "noImbursements": "It looks like your group doesn’t need any reimbursement 😁",
       "owes": "<strong>{from}</strong> owes <strong>{to}</strong>",
-      "markAsPaid": "Mark as paid"
+      "markAsPaid": "Mark as paid",
+      "payUpi": "Pay {amount} by UPI",
+      "payUpiTo": "To {upiId}",
+      "disputed": "Two people say they are {name}, so their UPI ID is hidden."
     }
   },
   "Stats": {
@@ -758,5 +761,34 @@
     "light": "Light",
     "dark": "Dark",
     "system": "Match my phone"
+  },
+  "PaymentProof": {
+    "title": "Payment screenshot",
+    "description": "Optional. Add a screenshot of the UPI or bank payment, so everyone can see the money was sent.",
+    "alt": "Screenshot of the payment",
+    "add": "Add screenshot",
+    "replace": "Replace",
+    "remove": "Remove",
+    "failed": "Couldn't use that image. Try another one."
+  },
+  "Profile": {
+    "title": "Your profile",
+    "menu": "Your profile",
+    "description": "How you appear in your groups. Add your UPI ID so friends can pay you back in one tap.",
+    "signInFirst": "Sign in to set up a profile.",
+    "signIn": "Sign in",
+    "addPhoto": "Add photo",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove photo",
+    "photoFailed": "Couldn't use that photo. Try another one.",
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "upi": "UPI ID",
+    "upiHelp": "Friends in your groups can then pay you back in one tap.",
+    "upiInvalid": "That doesn't look like a UPI ID, such as name@okhdfcbank.",
+    "privacy": "Your name, photo and UPI ID are shown in groups where you picked who you are. Your email ({email}) is never shown.",
+    "save": "Save profile",
+    "saved": "Profile saved",
+    "failed": "Couldn't save. Try again."
   }
 }
