@@ -8,7 +8,7 @@ import { Locale } from '@/i18n/request'
 import { getGroupExpenses } from '@/lib/api'
 import { Currency, getCurrency } from '@/lib/currency'
 import { cn, formatCurrency, formatDateOnly } from '@/lib/utils'
-import { ChevronRight, MessageSquare } from 'lucide-react'
+import { ChevronRight, MessageSquare, Repeat } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -139,7 +139,14 @@ export function ExpenseCard({
             <span aria-hidden>{expense._count.comments}</span>
           </div>
         )}
-        <div className="text-xs text-muted-foreground">
+        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+          {expense.recurrenceRule && expense.recurrenceRule !== 'NONE' && (
+            <Repeat
+              className="h-3 w-3"
+              aria-label={t('repeats')}
+              data-testid="expense-repeats"
+            />
+          )}
           {formatDateOnly(expense.expenseDate, locale, { dateStyle: 'medium' })}
         </div>
       </div>

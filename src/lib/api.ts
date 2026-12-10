@@ -504,6 +504,74 @@ export async function getActiveRecurringExpenses(groupId: string) {
   })
 }
 
+/**
+ * The group's repeating expenses, for the list that shows when each comes
+ * next and lets the person who added it stop it: the current frame of every
+ * ongoing series, reimbursements included (a monthly rent transfer repeats
+ * too).
+ */
+export async function getRepeatingExpenses(groupId: string) {
+  await createRecurringExpenses()
+
+  return prisma.expense.findMany({
+    select: {
+      id: true,
+      title: true,
+      amount: true,
+      isReimbursement: true,
+      recurrenceRule: true,
+      paidBy: { select: { id: true, name: true } },
+      createdByUserId: true,
+      createdByDevice: true,
+      recurringExpenseLink: {
+        select: { nextExpenseDate: true, anchorDay: true },
+      },
+    },
+    where: {
+      groupId,
+      recurrenceRule: { not: RecurrenceRule.NONE },
+      recurringExpenseLink: { is: { nextExpenseCreatedAt: null } },
+    },
+    orderBy: { recurringExpenseLink: { nextExpenseDate: 'asc' } },
+  })
+}
+
+/**
+ * Stop a series: the expenses already added stay, no new ones are added.
+ * Only the current frame of a series has an open link, so stopping it is
+ * removing that link and marking the frame as not repeating.
+ */
+export async function stopRepeatingExpense(
+  groupId: string,
+  expenseId: string,
+  participantId?: string,
+) {
+  const expense = await prisma.expense.findFirst({
+    where: {
+      id: expenseId,
+      groupId,
+      recurringExpenseLink: { is: { nextExpenseCreatedAt: null } },
+    },
+    select: { id: true, title: true },
+  })
+  if (!expense) return null
+  await prisma.$transaction([
+    prisma.recurringExpenseLink.deleteMany({
+      where: { currentFrameExpenseId: expense.id, nextExpenseCreatedAt: null },
+    }),
+    prisma.expense.update({
+      where: { id: expense.id },
+      data: { recurrenceRule: RecurrenceRule.NONE },
+    }),
+  ])
+  await logActivity(groupId, ActivityType.UPDATE_EXPENSE, {
+    participantId,
+    expenseId: expense.id,
+    data: expense.title,
+  })
+  return expense
+}
+
 export async function getExpense(groupId: string, expenseId: string) {
   return prisma.expense.findUnique({
     where: { id: expenseId },

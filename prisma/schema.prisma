@@ -23,6 +23,7 @@ model Group {
   expenses     Expense[]
   activities   Activity[]
   members      UserGroup[]
+  reminders    BalanceReminder[]
   createdAt    DateTime      @default(now())
   deleteAt     DateTime?
 }
@@ -150,6 +151,25 @@ enum RecurrenceRule {
   WEEKLY
   MONTHLY
   YEARLY
+}
+
+// A nudge to someone who owes money: shown to them when they next open the
+// group, and emailed when they signed in and said which member they are.
+model BalanceReminder {
+  id                String   @id
+  group             Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId           String
+  // Who owes, and who is owed.
+  fromParticipantId String
+  toParticipantId   String
+  // What they owed when reminded, in minor units.
+  amount            Int
+  emailed           Boolean  @default(false)
+  createdByUserId   String?
+  createdByDevice   String?
+  createdAt         DateTime @default(now())
+
+  @@index([groupId, createdAt])
 }
 
 model ExpensePaidFor {
