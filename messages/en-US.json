@@ -70,7 +70,8 @@
     "receivedBy": "Received by <strong>{paidBy}</strong> for <paidFor></paidFor>",
     "yourBalance": "Your balance:",
     "notInvolved": "You are not involved",
-    "openComments": "{count, plural, one {# open comment} other {# open comments}}"
+    "openComments": "{count, plural, one {# open comment} other {# open comments}}",
+    "repeats": "Repeats"
   },
   "Groups": {
     "myGroups": "My groups",
@@ -250,9 +251,9 @@
         "description": "Select the participant who paid the expense."
       },
       "recurrenceRule": {
-        "label": "Expense Recurrence",
-        "description": "Select how often the expense should repeat.",
-        "none": "None",
+        "label": "Repeat",
+        "description": "For rent, bills and subscriptions: it is added again on its own, on the same day each month (or week, or year).",
+        "none": "Don’t repeat",
         "daily": "Daily",
         "weekly": "Weekly",
         "monthly": "Monthly",
@@ -376,6 +377,22 @@
       "payUpi": "Pay {amount} by UPI",
       "payUpiTo": "To {upiId}",
       "disputed": "Two people say they are {name}, so their UPI ID is hidden."
+    },
+    "Reminders": {
+      "remind": "Remind",
+      "remindAgain": "Remind again",
+      "whatsapp": "Send on WhatsApp",
+      "share": "Share…",
+      "copy": "Copy message",
+      "copied": "Reminder copied. Paste it in a chat.",
+      "emailed": "{name} also got an email.",
+      "alsoEmailed": "emailed",
+      "reminded": "Reminded {when}",
+      "today": "today",
+      "bannerTitle": "Reminder: you owe {name} {amount}",
+      "payUpi": "Pay {amount} by UPI",
+      "settleUp": "Settle up",
+      "dismiss": "Hide this reminder"
     }
   },
   "Stats": {
@@ -461,6 +478,30 @@
         "categoryGroup": "Categories",
         "category": "Detailed"
       }
+    },
+    "MonthSummary": {
+      "title": "Monthly summary",
+      "description": "What the group spent each month, and everyone’s part.",
+      "previous": "Previous month",
+      "next": "Next month",
+      "empty": "Nothing was spent this month.",
+      "spent": "Group spent",
+      "expenses": "{count, plural, one {# expense} other {# expenses}}",
+      "more": "{percent}% more than {month}",
+      "less": "{percent}% less than {month}",
+      "repeating": "{amount} from repeating",
+      "settled": "{amount} settled up",
+      "yourShare": "Your share",
+      "youPaid": "You paid",
+      "topCategories": "Most spent on",
+      "person": "Person",
+      "share": "Share",
+      "paid": "Paid",
+      "you": "{name} (you)",
+      "whatsapp": "Send on WhatsApp",
+      "shareOther": "Share…",
+      "copy": "Copy summary",
+      "copied": "Summary copied."
     }
   },
   "Activity": {
@@ -790,5 +831,22 @@
     "save": "Save profile",
     "saved": "Profile saved",
     "failed": "Couldn't save. Try again."
+  },
+  "Repeating": {
+    "title": "Repeating",
+    "description": "Added again on their own, such as rent. Only the person who added one can stop it.",
+    "every": {
+      "DAILY": "Every day",
+      "WEEKLY": "Every week",
+      "MONTHLY": "Every month on the {day, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+      "YEARLY": "Every year"
+    },
+    "paidBy": "paid by {name}",
+    "next": "Next on {date}",
+    "onlyOwner": "Only who added it can stop it",
+    "stop": "Stop repeating",
+    "keep": "Keep",
+    "confirmStop": "Stop",
+    "stopped": "Stopped. The ones already added stay."
   }
 }

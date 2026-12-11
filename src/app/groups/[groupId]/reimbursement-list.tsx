@@ -1,9 +1,11 @@
+import { RemindButton } from '@/app/groups/[groupId]/remind-button'
 import { Avatar } from '@/components/avatar'
 import { Button } from '@/components/ui/button'
 import { Participant } from '@/generated/prisma/browser'
 import { Reimbursement } from '@/lib/balances'
 import { Currency } from '@/lib/currency'
 import { upiPayLink } from '@/lib/profile'
+import { latestReminder } from '@/lib/reminders'
 import { formatCurrency } from '@/lib/utils'
 import { trpc } from '@/trpc/client'
 import { IndianRupee } from 'lucide-react'
@@ -15,6 +17,7 @@ type Props = {
   participants: Participant[]
   currency: Currency
   groupId: string
+  groupName: string
 }
 
 export function ReimbursementList({
@@ -22,10 +25,14 @@ export function ReimbursementList({
   participants,
   currency,
   groupId,
+  groupName,
 }: Props) {
   const locale = useLocale()
   const t = useTranslations('Balances.Reimbursements')
   const { data: profilesData } = trpc.groups.profiles.useQuery({ groupId })
+  const { data: remindersData } = trpc.groups.reminders.list.useQuery({
+    groupId,
+  })
   const profileOf = (participantId: string) =>
     profilesData?.profiles.find((p) => p.participantId === participantId)
   if (reimbursements.length === 0) {
@@ -72,6 +79,32 @@ export function ReimbursementList({
                 currency,
                 reimbursement.amount,
                 locale,
+              )}
+            />
+            <RemindButton
+              groupId={groupId}
+              groupName={groupName}
+              from={{
+                id: reimbursement.from,
+                name: getParticipant(reimbursement.from)?.name ?? '',
+              }}
+              to={{
+                id: reimbursement.to,
+                name: getParticipant(reimbursement.to)?.name ?? '',
+                upiId:
+                  currency.code === 'INR'
+                    ? profileOf(reimbursement.to)?.upiId
+                    : null,
+              }}
+              amountText={formatCurrency(
+                currency,
+                reimbursement.amount,
+                locale,
+              )}
+              lastReminder={latestReminder(
+                remindersData?.reminders ?? [],
+                reimbursement.from,
+                reimbursement.to,
               )}
             />
           </div>
