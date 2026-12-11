@@ -26,19 +26,19 @@ test('round-trips a recurrence rule through the form', async ({ page }) => {
   })
 
   await openExpense(page, 'Netflix')
-  const field = fieldByLabel(page, 'Expense Recurrence').getByRole('combobox')
+  const field = fieldByLabel(page, 'Repeat').getByRole('combobox')
   await expect(field).toContainText('Monthly')
 
   // Turning a recurring expense back off is a distinct branch in
   // src/lib/api.ts, so assert the transition persists.
-  await selectRadixOption(page, field, 'None')
+  await selectRadixOption(page, field, 'Don’t repeat')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await page.waitForURL(EXPENSES_URL, { timeout: 30_000 })
 
   await openExpense(page, 'Netflix')
   await expect(
-    fieldByLabel(page, 'Expense Recurrence').getByRole('combobox'),
-  ).toContainText('None')
+    fieldByLabel(page, 'Repeat').getByRole('combobox'),
+  ).toContainText('Don’t repeat')
 })
 
 test('materialises past occurrences of a daily expense', async ({ page }) => {
