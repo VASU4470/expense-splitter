@@ -50,7 +50,14 @@
       "description": "Tell us which participant you are to let us customize how the information is displayed.",
       "nobody": "I don’t want to select anyone",
       "save": "Save changes",
-      "footer": "This setting can be changed later in the group settings."
+      "footer": "This setting can be changed later in the group settings.",
+      "welcomeTitle": "Hi {name}!",
+      "welcomeDescription": "You're in “{group}”. Is this you?",
+      "welcomeOwes": "You owe <b>{amount}</b> in this group.",
+      "welcomeOwed": "You get back <b>{amount}</b> in this group.",
+      "welcomeSettled": "You're all settled up here.",
+      "welcomeConfirm": "Yes, I'm {name}",
+      "welcomeSomeoneElse": "I'm someone else"
     },
     "Groups": {
       "upcoming": "Upcoming",
@@ -537,16 +544,20 @@
   },
   "Share": {
     "title": "Share",
-    "description": "For other participants to see the group and add expenses, share its URL with them.",
+    "description": "Invite people so they can see the group, add expenses and settle up. Nobody needs an account.",
     "copyLink": "Copy link",
     "shareLink": "Share link",
-    "warning": "Warning!",
-    "warningHelp": "Every person with the group URL will be able to see and edit expenses. Share with caution!",
     "qrCode": {
       "title": "Share via QR Code",
       "description": "Scan this QR code to open the group on any device.",
       "download": "Download QR Code"
-    }
+    },
+    "whatsappGroup": "Invite the group on WhatsApp",
+    "invitePeople": "Invite each person",
+    "invitePeopleHelp": "Their own link opens the group already knowing who they are.",
+    "whatsappPerson": "Invite {name} on WhatsApp",
+    "copyInvite": "Copy {name}'s invite",
+    "privacy": "Anyone with this link can see the group and add expenses. Only the person who added an expense can change it."
   },
   "SchemaErrors": {
     "min1": "Enter at least one character.",
